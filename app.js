@@ -1,0 +1,214 @@
+"use strict";
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const escapeHTML = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const {rows,updated}=snapshot;
+const date = new Date(updated);
+const time = $('time');
+time.dateTime=updated;
+time.textContent=date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · '+updated.slice(11,16)+' UTC';
+const regions=new Intl.DisplayNames('en-GB',{type:'region'});
+const countryName=c=> c==='HK'?'Hong Kong':regions.of(c==='UK'?'GB':c);
+const labels={rank:'Rank',name:'Researcher',institution:'Institution',country:'Country',h:'h-index',papers:'Papers',citations:'Citations',coauthors:'Co-authors',first:'First',last:'Last'};
+const keys=Object.keys(labels);
+const unique=k=>[...new Set(rows.map(r=>r[k]))];
+const display=(k,v)=>k==='country'?countryName(v):v;
+const compare=(a,b)=>String(a).localeCompare(String(b),'en',{sensitivity:'base',numeric:true});
+const normal=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const cutoff=rows.at(-1).h;
+const country=$('#country'), institution=$('#institution'), low=$('#low'), high=$('#high');
+const query=$('#query'), choice=$('#sortChoice'), filters=$('#filters');
+const narrow=matchMedia('(max-width:900px)');
+const pages={
+  rankings:['Global Optometrist Top\u00a0200 Research Ranking','Curated by Philip Morgan, George Morgan, Lyndon Jones, Jason Nichols and Nathan Efron'],
+  countries:['Countries','Select a country to see its researchers. Country follows the research affiliation.'],
+  institutions:['Institutions','Select an institution to see its researchers in global rank order.'],
+  distribution:['Scopus h-index distribution','Select a range to see researchers with those h-indices. Both endpoints are included.'],
+  methodology:['Methodology','Eligibility, ranking criteria and interpretation of the Scopus data.'],
+  contribute:['Nominations and corrections','Both forms send submissions to the curators of the live ranking.']
+};
+const page=()=>location.hash==='#analysis'?'countries':Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'rankings';
+const number=n=>n.toLocaleString('en-GB');
+const profile=r=>'https://www.scopus.com/authid/detail.uri?authorId='+encodeURIComponent(r.id);
+const span=r=>r.last-r.first;
+const total=rows.length;
+const indices=unique('h').sort((a,b)=>a-b);
+$('#stats').innerHTML='<a href="#countries"><b>'+unique('country').length+'</b> countries</a><a href="#institutions"><b>'+unique('institution').length+'</b> institutions</a><a href="#distribution">Scopus h-index <b>'+cutoff+'–'+indices.at(-1)+'</b></a><a href="#methodology">How ties are resolved</a>';
+$('#cutoff').textContent='The cutoff in this snapshot is '+cutoff+'. '+rows.filter(r=>r.h===cutoff).length+' researchers in the Top 200 share that h-index. Other researchers with the same index may fall below rank 200 after tie-breaking. Filtering and sorting preserve the published global ranks.';
+
+function options(select,list,first){
+  const previous=select.value;
+  select.replaceChildren(new Option(first,''),...list.map(([v,text])=>new Option(text,v)));
+  if([...select.options].some(o=>o.value===previous))select.value=previous;
+}
+function groupsFor(key,set){
+  const counts=new Map();
+  for(const r of set)counts.set(r[key],(counts.get(r[key])||0)+1);
+  return [...counts].sort(([a],[b])=>compare(display(key,a),display(key,b)));
+}
+function places(key,set){
+  return groupsFor(key,set).map(([v,n])=>[v,display(key,v)+' ('+n+')']);
+}
+options(country,places('country',rows),'All countries');
+function institutions(){
+  options(institution,places('institution',rows.filter(r=>!country.value||r.country===country.value)),'All institutions');
+}
+institutions();
+const range=Array.from({length:indices.at(-1)-cutoff+1},(_,i)=>cutoff+i);
+for(const select of [low,high]){
+  options(select,range.map(n=>[n,n]),select===low?'Min':'Max');
+}
+let sort='rank', direction=1, results=[];
+$('thead tr').innerHTML=keys.map(k=>'<th scope="col"><button data-key="'+k+'">'+labels[k]+'</button></th>').join('')+'<th scope="col" aria-label="Details"></th>';
+for(const k of keys){
+  for(const d of [1,-1])choice.add(new Option(labels[k]+(d===1?' ↑':' ↓'),k+':'+d));
+}
+choice.onchange=()=>{const [k,d]=choice.value.split(':');sort=k;direction=Number(d);render()};
+all('th button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.key;
+  direction=sort===k?-direction:['name','country','institution','rank'].includes(k)?1:-1;
+  sort=k;render();
+});
+function cell(r,k){
+  if(k==='name')return '<a target="_blank" rel="noopener" href="'+profile(r)+'">'+escapeHTML(r.name)+'<span class="sr"> on Scopus</span></a>';
+  if(k==='country')return '<abbr title="'+escapeHTML(countryName(r.country))+'">'+r.country+'</abbr>';
+  if(k==='h')return '<b>'+r.h+'</b>';
+  return escapeHTML(['papers','citations','coauthors'].includes(k)?number(r[k]):r[k]);
+}
+function render(){
+  const terms=normal(query.value).split(/\s+/);
+  const min=Number(low.value),max=Number(high.value)||Infinity;
+  results=rows.filter(r=>{
+    const text=normal([r.name,r.institution,countryName(r.country),r.country,r.id].join(' '));
+    return (!country.value||country.value===r.country)&&(!institution.value||institution.value===r.institution)
+      &&r.h>=min&&r.h<=max&&terms.every(t=>text.includes(t));
+  }).sort((a,b)=>direction*compare(display(sort,a[sort]),display(sort,b[sort]))||a.rank-b.rank);
+  choice.value=sort+':'+direction;
+  for(const b of all('th button')){
+    const th=b.parentElement;
+    if(sort===b.dataset.key)th.setAttribute('aria-sort',direction===1?'ascending':'descending');
+    else th.removeAttribute('aria-sort');
+  }
+  const active=[country.value&&countryName(country.value),institution.value,
+    min||high.value?'h-index '+(min||cutoff)+'–'+(high.value||indices.at(-1)):''].filter(Boolean);
+  $('#toggle').textContent='Filters'+(active.length?' ('+active.length+')':'');
+  const summary=[results.length+' of '+total+' researchers',...active];
+  if(query.value.trim())summary.push('“'+query.value.trim()+'”');
+  $('#status').textContent=summary.join(' · ');
+  const order=document.createElement('span');
+  order.className='order';
+  order.textContent=' · '+labels[sort]+(direction===1?' ↑':' ↓');
+  $('#status').append(order);
+  $('#message').textContent='';
+  all('.reset').forEach(b=>b.hidden=!(active.length||query.value||sort!=='rank'||direction!==1));
+  $('#empty').hidden=!!results.length;
+  all('[data-format]').forEach(b=>b.disabled=!results.length);
+  $('tbody').innerHTML=results.map(r=>'<tr>'+keys.map(k=>'<td>'+cell(r,k)+'</td>').join('')+
+    '<td><button class="expand" aria-expanded="false" aria-label="Details for '+escapeHTML(r.name)+'" data-rank="'+r.rank+'"></button></td></tr>').join('');
+}
+$('tbody').onclick=e=>{
+  const b=e.target.closest('.expand');if(!b)return;
+  const tr=b.closest('tr'),r=rows[Number(b.dataset.rank)-1];
+  const open=b.getAttribute('aria-expanded')==='true';
+  b.setAttribute('aria-expanded',String(!open));
+  if(open){tr.nextElementSibling.remove();return}
+  const items=[['Institution',r.institution],['Country',countryName(r.country)],['h-index',r.h],
+    ['Papers',number(r.papers)],['Citations',number(r.citations)],['Co-authors',number(r.coauthors)],
+    ['Publication years',r.first+'–'+r.last],['Publication span',span(r)+' years'],['Scopus ID',r.id]];
+  tr.insertAdjacentHTML('afterend','<tr class="detail"><td colspan="11"><dl>'+items.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escapeHTML(v)+'</dd></div>').join('')+'</dl><a target="_blank" rel="noopener" href="'+profile(r)+'">View Scopus profile ↗</a> · <a href="#contribute">Suggest a correction</a></td></tr>');
+};
+function clearSelection(){
+  query.value=country.value=low.value=high.value=institution.value='';
+  institutions();sort='rank';direction=1;
+}
+all('.reset').forEach(b=>b.onclick=()=>{clearSelection();render();query.focus()});
+query.oninput=render;
+country.onchange=()=>{institutions();render()};
+institution.onchange=render;
+for(const select of [low,high])select.onchange=()=>{
+  if(low.value&&high.value&&Number(low.value)>Number(high.value)){
+    (select===low?high:low).value='';
+  }
+  render();
+};
+function showFilters(open){
+  $('#toggle').setAttribute('aria-expanded',String(open));
+  filters.hidden=page()!=='rankings'||(narrow.matches&&!open);
+}
+function moveFilters(){
+  if(narrow.matches)$('#mobileFilters').append(filters);
+  else $('.help').before(filters);
+  showFilters(false);
+}
+$('#toggle').onclick=()=>{
+  showFilters(filters.hidden);
+  if(!filters.hidden)country.focus({preventScroll:true});
+};
+narrow.addEventListener('change',moveFilters);
+moveFilters();
+
+const menu=$('#exports');
+document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
+document.addEventListener('keydown',e=>{if(menu.open&&e.key==='Escape'){menu.open=false;$('summary').focus()}});
+all('[data-format]').forEach(b=>b.onclick=async()=>{
+  menu.open=false;$('summary').focus();
+  if(!results.length)return;
+  const head=['Global rank','Researcher','Institution','Country code','h-index','Papers','Citations','Co-authors','First year','Last year','Span (years)','Country','Scopus ID','Scopus profile','Snapshot (UTC)'];
+  const table=[head,...results.map(r=>[...keys.map(k=>r[k]),span(r),countryName(r.country),String(r.id),profile(r),updated])];
+  try{
+    await exportTable(b.dataset.format,table,updated.slice(0,10));
+    if(b.dataset.format==='copy')$('#message').textContent='Copied '+(table.length-1)+' rows.';
+  }catch(error){$('#message').textContent='Export unavailable. Try CSV instead.';console.error(error)}
+});
+
+const chartSearch=$('#chartSearch');
+function chart(){
+  const view=page(),bins=view==='distribution',key=view==='countries'?'country':'institution';
+  let groups=[];
+  if(bins){
+    for(let n=Math.floor(cutoff/10)*10;n<=indices.at(-1);n+=10){
+      const start=Math.max(n,cutoff),end=Math.min(n+9,indices.at(-1));
+      groups.push({label:start+'–'+end,count:rows.filter(r=>r.h>=start&&r.h<=end).length,apply(){
+        low.value=start;high.value=end;
+      }});
+    }
+  }else{
+    groups=groupsFor(key,rows).sort((a,b)=>b[1]-a[1]).map(([value,count])=>({
+      label:display(key,value),count,apply(){
+        if(key==='country'){country.value=value;institutions()}else institution.value=value;
+      }
+    }));
+  }
+  const peak=Math.max(...groups.map(g=>g.count));
+  const visible=groups.filter(g=>normal(g.label).includes(normal(chartSearch.value)));
+  $('.chartTools label').hidden=bins;
+  $('#chartLabel').textContent='Find '+(key==='country'?'a country':'an institution');
+  $('#groups').textContent=bins?'All '+total+' researchers':visible.length+' of '+groups.length+' '+view;
+  $('.axis span').textContent=bins?'h-index range':key==='country'?'Country':'Institution';
+  $('#chartNote').textContent='Shares use all '+total+' researchers. '+(bins?'The first and last ranges stop at the observed minimum and maximum.':'Each bar is scaled to the largest group in the full chart.');
+  $('#chart').innerHTML=visible.map(g=>'<button class="chartrow" '+(g.count?'':'disabled')+'><span>'+escapeHTML(g.label)+'</span><span class="track"><i style="width:'+100*g.count/peak+'%"></i></span><strong>'+g.count+'</strong><span>'+(100*g.count/total)+'%</span></button>').join('')||'<p>No matches. Try a shorter search.</p>';
+  all('.chartrow').forEach((button,i)=>button.onclick=()=>{
+    clearSelection();visible[i].apply();render();location.hash='rankings';
+  });
+}
+chartSearch.oninput=chart;
+function route(){
+  const key=page(),analysis=['countries','institutions','distribution'].includes(key);
+  for(const id of ['rankings','methodology','contribute'])$('#'+id).hidden=key!==id;
+  $('#analysis').hidden=!analysis;
+  $('#stats').hidden=key!=='rankings';
+  for(const link of all('nav a')){
+    if(link.hash==='#'+key)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  $('h1').textContent=pages[key][0];
+  document.querySelector('aside').scrollTop=0;
+  document.title=pages[key][0]+' | OptomRankings';
+  $('#intro').textContent=pages[key][1];
+  menu.open=false;showFilters(false);
+  if(analysis){chartSearch.value='';chart()}
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>{route();$('h1').focus({preventScroll:true})});
+$('.skip').onclick=$('#back').onclick=e=>{e.preventDefault();window.scrollTo(0,0);$('h1').focus({preventScroll:true})};
+render();route();

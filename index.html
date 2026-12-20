@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Global Optometrist Top 200 Research Ranking</title>
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css">
+<script defer src="./snapshot.js"></script>
+<script defer src="./export.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<a class="brand" href="#rankings"><img src="./mark.svg" alt="" width="37" height="37">Optom<span>Rankings</span></a>
+<a href="#contribute">Nominate<span> a researcher</span> ↗</a>
+</header>
+<aside>
+<nav aria-label="Main">
+<a href="#rankings">Rankings</a>
+<a href="#countries">Countries</a>
+<a href="#institutions">Institutions</a>
+<a href="#distribution">h-index<span> distribution</span></a>
+<a href="#methodology">Methodology</a>
+</nav>
+<section id="filters" aria-labelledby="filterTitle">
+<h2 id="filterTitle">Filter rankings</h2>
+<label>Country<select id="country"></select></label>
+<label>Institution<select id="institution"></select></label>
+<fieldset><legend>h-index range</legend>
+<label>From<select id="low"></select></label><label>To<select id="high"></select></label></fieldset>
+<button class="reset">Reset rankings</button>
+</section>
+<div class="help"><a href="#contribute">Suggest a correction</a><a href="https://doi.org/10.1080/08164622.2021.1878863" target="_blank" rel="noopener">Original paper ↗</a></div>
+</aside>
+<main id="content" tabindex="-1">
+<noscript>Enable JavaScript to explore these rankings.</noscript>
+<div class="title">
+<div><h1 tabindex="-1">Global Optometrist Top 200 Research Ranking</h1>
+<p id="intro"></p></div>
+<div class="stamp">Preview snapshot <time></time></div>
+</div>
+<div id="stats"></div>
+<section id="rankings" aria-label="Research rankings">
+<div class="tools">
+<label class="search"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg><input id="query" type="search" aria-label="Search researchers, institutions or Scopus IDs" placeholder="Search researchers, institutions or Scopus IDs"></label>
+<button id="toggle" aria-controls="filters" aria-expanded="false">Filters</button>
+<details id="exports"><summary><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>Export <span aria-hidden="true">▾</span></summary>
+<div><small>Matching researchers</small><button data-format="xlsx">Excel (.xlsx)</button><button data-format="csv">CSV (.csv)</button><button data-format="copy">Copy table</button><button data-format="print">Print / Save PDF</button></div></details>
+</div>
+<div id="mobileFilters"></div>
+<div class="summary"><span role="status" id="status"></span><button class="reset">Reset</button>
+<label id="sortMobile">Sort by <select id="sortChoice"></select></label></div>
+<div id="message" role="status"></div>
+<table><caption class="sr">Global ranks by Scopus h-index. Select a heading to sort or expand a researcher for full details.</caption><thead><tr></tr></thead><tbody></tbody></table>
+<p id="empty" hidden>No researchers match this selection. <button class="reset">Clear filters</button></p>
+</section>
+<section id="analysis" hidden aria-label="Analysis of the full Top 200">
+<div class="chartTools"><label><span id="chartLabel"></span><input type="search" id="chartSearch"></label><p id="groups" role="status"></p></div>
+<div class="axis"><span></span><span>Researchers</span><span>Share</span></div>
+<div id="chart"></div>
+<p id="chartNote"></p>
+</section>
+<article id="methodology" hidden>
+<h2>Eligibility and selection</h2>
+<p>The curators identify optometry-qualified researchers worldwide and check nominations against Scopus Author IDs. They review names and affiliations manually. The search may miss eligible researchers. The original study screened 480 names for its census on 13 January 2021.</p>
+<h2>How the ranking works</h2>
+<ol>
+<li><strong>Highest h-index.</strong> An h-index of 28 means that at least 28 papers have each received at least 28 citations, but fewer than 29 have each received 29.</li>
+<li><strong>Shortest publication span.</strong> For equal h-indices, the researcher who attained that index over fewer years ranks higher. Span equals the last publication year minus the first.</li>
+<li><strong>Most citations.</strong> If both measures match, the higher total citation count takes precedence.</li>
+<li><strong>Most papers.</strong> The final comparison uses the number of publications.</li>
+</ol>
+<p id="cutoff"></p>
+<h2>Interpreting the figures</h2>
+<p>Papers, citations and co-authors come from Scopus. First and last are the earliest and latest recorded publication years. The snapshot preserves Scopus publication years, including any dates later than the snapshot year. Those dates can affect tie-breaking.</p>
+<p>Country refers to the researcher’s current or last research affiliation, including for retired or deceased researchers. Country and institution charts count members of the Top 200. The original paper’s hCO and hIN indices are separate measures.</p>
+<p>Career length, research field and database coverage influence citation counts. Publication metrics alone cannot capture research quality or clinical impact.</p>
+<h2>Curators and citation</h2>
+<p>Philip Morgan, George Morgan, Lyndon Jones, Jason Nichols and Nathan Efron curate the ranking. The <a href="https://optomrankings.com/">official site</a> is scheduled to update daily. This preview uses a fixed snapshot.</p>
+<p>Efron N, Morgan PB, Jones LW, Morgan GA, Nichols JJ (2021). <a href="https://doi.org/10.1080/08164622.2021.1878863">Global optometrist top 200 research ranking</a>. <cite>Clinical and Experimental Optometry</cite>, 104(4), 471–485.</p>
+<h2>Corrections and additions</h2>
+<p><a href="#contribute">Nominate a researcher or suggest a correction</a>. For duplicate profiles or missing publications, request a correction from Scopus directly.</p>
+</article>
+<article id="contribute" hidden>
+<h2>Nominate an optometrist</h2>
+<p>You can nominate yourself or a colleague. Provide the researcher’s name, institution, country and Scopus Author ID if known. The curators verify eligibility and review the metrics before inclusion. A nomination does not guarantee a place in the Top 200.</p>
+<p><a href="https://forms.gle/vKcWrpupYq8qrPED7" target="_blank" rel="noopener">Open the live nomination form ↗</a></p>
+<h2>Suggest a correction</h2>
+<p>For a name or affiliation change, identify the researcher and describe what needs updating. For split profiles or publication errors, use the researcher’s profile link in the rankings to check their Scopus record.</p>
+<p><a href="https://forms.gle/DZa6B2jJtx85PZwy6" target="_blank" rel="noopener">Open the live corrections form ↗</a></p>
+</article>
+<footer><a href="#contribute">Nominations and corrections</a><a href="https://doi.org/10.1080/08164622.2021.1878863">Efron et al. (2021) ↗</a><a href="https://optomrankings.com/">Official website ↗</a><a href="#top" id="back">Back to top ↑</a></footer>
+</main></body></html>
