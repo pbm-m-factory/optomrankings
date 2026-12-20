@@ -211,3 +211,5 @@ footer{gap:10px 22px;border-top:1px solid var(--line);margin-top:32px;padding:20
   nav a{font-size:clamp(10px,2.8vw,13px);padding:12px 2px}
   .summary{font-size:13px}
 }
+
+#late{display:block;color:#8d3c08;font-weight:600;max-width:250px;margin-top:5px}

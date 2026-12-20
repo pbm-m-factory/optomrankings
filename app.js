@@ -7,6 +7,12 @@ const date = new Date(updated);
 const time = $('time');
 time.dateTime=updated;
 time.textContent=date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+' · '+updated.slice(11,16)+' UTC';
+function freshness(){
+  $('#late').hidden=Date.now()-date.getTime()<=36*60*60*1000;
+}
+freshness();
+document.addEventListener('visibilitychange',freshness);
+setInterval(freshness,15*60*1000);
 const regions=new Intl.DisplayNames('en-GB',{type:'region'});
 const countryName=c=> c==='HK'?'Hong Kong':regions.of(c==='UK'?'GB':c);
 const labels={rank:'Rank',name:'Researcher',institution:'Institution',country:'Country',h:'h-index',papers:'Papers',citations:'Citations',coauthors:'Co-authors',first:'First',last:'Last'};
