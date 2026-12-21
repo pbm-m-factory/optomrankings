@@ -220,3 +220,11 @@ footer{gap:10px 22px;border-top:1px solid var(--line);margin-top:32px;padding:20
   nav a:nth-child(4){grid-column:auto}
   nav a span{display:none}
 }
+
+.disclaimer{flex:0 0 100%;font-size:13px;line-height:1.6;color:var(--muted);margin:5px 0 0;max-width:100%;text-align:left}
+.disclaimer strong{color:var(--ink)}
+@media print{
+  main footer{display:block!important;border-top:1px solid #555;padding:6pt 0 0;margin-top:12pt;break-inside:avoid}
+  footer a{display:none}
+  .disclaimer{font:9pt/1.4 Arial,sans-serif;color:black}
+}
