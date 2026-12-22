@@ -121,7 +121,10 @@ $('tbody').onclick=e=>{
   const items=[['Institution',r.institution],['Country',countryName(r.country)],['h-index',r.h],
     ['Papers',number(r.papers)],['Citations',number(r.citations)],['Co-authors',number(r.coauthors)],
     ['Publication years',r.first+'–'+r.last],['Publication span',span(r)+' years'],['Scopus ID',r.id]];
-  tr.insertAdjacentHTML('afterend','<tr class="detail"><td colspan="11"><dl>'+items.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escapeHTML(v)+'</dd></div>').join('')+'</dl><a target="_blank" rel="noopener" href="'+profile(r)+'">View Scopus profile ↗</a> · <a href="./history.html#person/'+r.id+'">View ranking history</a> · <a href="#contribute">Suggest a correction</a></td></tr>');
+  const projection = typeof projectionNames !== 'undefined' && projectionNames.has(String(r.id))
+    ? ' · <a href="./projections.html?author='+encodeURIComponent(r.id)+'">View h-index projection</a>'
+    : '';
+  tr.insertAdjacentHTML('afterend','<tr class="detail"><td colspan="11"><dl>'+items.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escapeHTML(v)+'</dd></div>').join('')+'</dl><a target="_blank" rel="noopener" href="'+profile(r)+'">View Scopus profile ↗</a> · <a href="./history.html#person/'+r.id+'">View ranking history</a>'+projection+' · <a href="#contribute">Suggest a correction</a></td></tr>');
 };
 function clearSelection(){
   query.value=country.value=low.value=high.value=institution.value='';
