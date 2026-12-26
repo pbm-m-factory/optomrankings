@@ -26,7 +26,8 @@ nav [aria-pressed=true]{border-color:var(--blue);color:var(--ink)}
 #box tr>:first-child{min-width:109px;max-width:125px}
 .tools{display:flex}.tools .search{flex:1 0 100%}.search input{font-size:16px}#stats{display:flex}header small{font-size:11px}nav button{padding:6px 0}
 #plot{gap:3%}.bar small{font-size:10px}}
-</style></head><body>
+</style><script defer src="./analytics.js"></script>
+</head><body>
 <header><a class="brand" href="./index.html"><img alt="" src="./eye.jpg" width="42" height="42">Optom<span>Rankings</span></a><a href="./projections.html">← Current projections</a></header>
 <main id="top">
 <div class="title"><div><h1>May 2026 projection study</h1>
@@ -49,7 +50,8 @@ nav [aria-pressed=true]{border-color:var(--blue);color:var(--ink)}
 <p>The December check uses the same May data and 212 days divided by 365.25. The error is projected minus observed h-index on 20 December 2026. A negative number means the projection was low. The comparison includes all 100 researchers, regardless of their December rank.</p>
 <p>The comparison period is short. The calculation excludes future papers, shifts in citation rates and changes to Scopus profiles. It cannot predict a future global rank or capture entrants from outside this sample. This study uses a fixed sample and does not update with the daily rankings.</p>
 </article>
-<footer><a href="./index.html">Current rankings</a><a href="./history.html">History</a><p class="disclaimer"><strong>Note to colleagues:</strong> If the curators of this website become aware of duplicate SCOPUS fields for authors, they will request to SCOPUS that they be merged, although the curators of this website have no control over SCOPUS or its actions. It is the ultimate responsibility of each scholar to keep their SCOPUS profile and records up-to-date as it relates to their rankings that may or may not be maintained on this website. The curators of this information are not responsible for how the information may be used or any damages suffered as a result of the content or its usage.</p></footer>
+<footer><a href="./index.html">Current rankings</a><a href="./history.html">History</a><div style="flex-basis:100%;line-height:1.55">We use <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> for cookie-free visitor statistics. We count page views and feature use without sending names, Scopus IDs or search terms. <button type="button" id="stats-preference" hidden></button></div>
+<p class="disclaimer"><strong>Note to colleagues:</strong> If the curators of this website become aware of duplicate SCOPUS fields for authors, they will request to SCOPUS that they be merged, although the curators of this website have no control over SCOPUS or its actions. It is the ultimate responsibility of each scholar to keep their SCOPUS profile and records up-to-date as it relates to their rankings that may or may not be maintained on this website. The curators of this information are not responsible for how the information may be used or any damages suffered as a result of the content or its usage.</p></footer>
 </main>
 <script>const projectionNames = new Map(Object.entries({
   "7004576721": "Konrad Pesudovs",
