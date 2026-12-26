@@ -1,0 +1,64 @@
+#installApp{margin-left:auto;margin-right:24px;border-bottom:1px solid #81c8e9;font-size:14px;font-weight:550;line-height:2}
+#installApp:before{content:'↓ ';font-weight:700}
+#installDialog{width:min(440px,93vw);color:var(--ink);padding:24px;border:0;border-top:5px solid var(--iris);border-radius:4px;line-height:1.55}
+#installDialog::backdrop{background:#132f40a3}
+#installDialog h2{font-size:23px}
+#installDialog p{color:var(--muted);margin:8px 0 16px}
+#closeInstall{float:right;font-size:26px;line-height:1;padding:0 4px 6px 10px}
+#installDialog label{display:block;font-size:13px;margin-bottom:5px}
+#installDialog ol{padding-left:20px}
+#installDialog li{padding-left:4px;margin:10px 0}
+#installDialog li::marker,#headlines li::marker{color:var(--blue)}
+#installDialog svg{vertical-align:text-bottom;color:var(--blue)}
+#installStatus,#hideInstall{font-size:13px}
+#nativeInstall{padding:10px 14px;font-weight:600;background:var(--iris);color:var(--ink);margin-bottom:18px}
+#offlineNote{margin:0 0 12px;color:var(--muted)}
+#honours{display:grid;grid-template-columns:minmax(185px,21%) 1fr;align-items:start;gap:20px;border-top:1px solid var(--line);padding:16px 0 14px;font-size:14px}
+#monthTitle{font:normal 23px/1.25 Georgia,serif;letter-spacing:-.025em}
+#rangeNote,#monthStatus{margin:5px 0;color:var(--muted);font-size:13px}
+.headNote{padding-left:13px;border-left:3px solid var(--iris)}
+.headCopy{max-width:92ch}
+#headlines{margin:3px 0 6px;padding-left:18px}
+#headlines li{padding-left:2px;margin:3px 0;text-wrap:pretty}
+#headlines a,#monthDetail li a{font-weight:600}
+#allAchievements{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#achievements{max-width:760px;padding-top:10px;border-top:1px solid var(--line)}
+#achievements h2{font-size:20px;margin:26px 0 8px}
+#monthDetail ul{list-style:none;padding:0;margin:0;border-top:2px solid var(--iris)}
+#monthDetail li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;font-variant-numeric:tabular-nums}
+#monthDetail li span{white-space:nowrap}
+#monthDetail p{color:var(--muted);max-width:78ch;line-height:1.65}
+#monthDetail a{overflow-wrap:anywhere}
+@media(max-width:1100px){
+ #honours{display:block;padding:12px 0}
+ .headNote{display:flex;justify-content:space-between;gap:3px 8px;align-items:baseline;flex-wrap:wrap;padding:0;border:none;margin-bottom:5px}
+ #monthTitle{font-size:21px}#rangeNote{margin:0;font-size:12px}
+}
+@media(max-width:600px){
+ #installApp{margin-right:13px;font-size:13px}
+ #honours{font-size:13px;line-height:1.45}
+ #headlines li{margin:4px 0}
+ #monthDetail li{font-size:14px;flex-wrap:wrap;gap:2px 10px}
+ #monthDetail li span{margin-left:auto}
+ #monthTitle{font-size:20px}
+}
+@media(max-width:410px){
+ header{padding:0 3%}
+ header a:last-child,#installApp{font-size:12px}
+ #installApp{margin-right:10px}
+ .brand{font-size:17px}
+ .brand img{width:29px;height:29px}
+}
+@media(max-width:350px){.brand{font-size:15px}#installApp:before{content:''}header a:last-child,#installApp{font-size:11px}}
+@media print{#installApp,#installHelp,#honours,#installDialog,#offlineNote{display:none!important}}
+
+.positions{color:var(--muted);white-space:nowrap;font-size:.94em;font-variant-numeric:tabular-nums}
+#monthToggle{font-size:13px;text-decoration:underline;text-underline-offset:3px;margin-top:5px}
+@media(max-width:1100px){#monthToggle{margin:0} .headNote{justify-content:start} #monthTitle{margin-right:auto}}
+@media(max-width:420px){.headNote{display:grid;grid-template-columns:auto auto;gap:0}#rangeNote{grid-row:2;grid-column:1/3}#monthToggle{text-align:right;min-height:27px}}
+#honours:has(#monthCopy[hidden]){display:block;padding:9px 0}
+#honours:has(#monthCopy[hidden]) .headNote{display:flex;align-items:center;gap:6px 16px;margin:0}
+#honours:has(#monthCopy[hidden]) #monthTitle{font-size:18px;margin:0}
+#honours:has(#monthCopy[hidden]) #monthToggle{margin:0 0 0 auto}
+#honours:has(#monthCopy[hidden]) #rangeNote{margin:0}
+@media(max-width:420px){.headNote{grid-template-columns:1fr auto}#honours:has(#monthCopy[hidden]) #rangeNote{display:none}}

@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "OptomRankings – Global Optometrist Top 200",
+  "short_name": "OptomRankings",
+  "description": "Explore optometry research rankings, monthly achievements, history and h-index projections.",
+  "lang": "en-GB",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#b3e3fc",
+  "icons": [
+    {"src":"./app-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"./app-512.png","type":"image/png","sizes":"512x512"}
+  ]
+}

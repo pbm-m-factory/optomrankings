@@ -9,7 +9,7 @@
   const prefix = preview ? 'preview' : 'live';
   const file = location.pathname.split('/').pop() || 'index.html';
   const routes = {
-    'index.html':['rankings','countries','institutions','distribution','methodology','contribute'],
+    'index.html':['rankings','achievements','countries','institutions','distribution','methodology','contribute'],
     'history.html':['overview','compare','yearly','person','groups','notes'],
     'projections.html':['projections'],
     'study-2026.html':['study']
@@ -67,6 +67,7 @@
     if (file==='index.html' && key==='analysis') return 'countries';
     return routes.includes(key) ? key : routes[0];
   }
+  window.addEventListener('appinstalled',()=>send('app-installed',true));
   let current=page();
   const first=()=>send(current,false,true);
   if (document.prerendering) document.addEventListener('prerenderingchange',first,{once:true});
@@ -78,6 +79,10 @@
   document.addEventListener('click',e=>{
     const target=e.target.closest('button,a');
     if (!target) return;
+    if (['installApp','installHelp'].includes(target.id))send('install-help',true);
+    if (target.id==='nativeInstall')send('install-request',true);
+    if (target.matches('a') && target.closest('#honours')) send('monthly-headline-click',true);
+    if (target.closest('#monthDetail') && target.matches('a'))send('monthly-history-click',true);
     if (target.matches('.expand[aria-expanded="false"]')) send('open-details',true);
     const format=target.dataset.format;
     if (['csv','xlsx','print','copy'].includes(format)) send('export-click-'+format,true);
