@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Compare archived optometrist research rankings, individual h-indices and the representation of countries and institutions over time.">
 <title>OptomRankings · Historical research rankings</title>
 <link rel="icon" type="image/jpeg" sizes="512x512" href="./eye.jpg">
 <link rel="apple-touch-icon" href="./eye.jpg">
@@ -354,9 +355,14 @@ header span a{font-size:13px}
 </section>
 <section id="groups" hidden>
 <div class="controls"><label>Group by<select id="kind"><option value="country">Country</option><option value="institution">Institution</option></select></label><label>Follow a group<select id="group"></select></label></div>
+<h2 id="groupName"></h2>
 <p id="groupNote"></p><div id="groupTrend"></div>
+<div class="controls"><label>Compare with<select id="peer"></select></label></div>
+<div id="peerTrend"></div>
 <h2>Representation in the Top 200</h2>
 <div id="groupPeriod"></div>
+<div id="affiliation"></div>
+<h2>All groups</h2>
 <div class="scroll"><table><thead><tr><th id="groupHeading"></th><th id="earlier"></th><th id="later"></th><th>Change</th></tr></thead><tbody id="groupRows"></tbody></table></div>
 </section>
 <article id="notes" hidden>
@@ -582,6 +588,7 @@ function groupList(){
   const k=kind.value;
   const list=[...new Set(archive.profiles.map(p=>p[k==='country'?3:2]))].map(v=>[v,k==='country'?locationName(v):v]).sort((a,b)=>a[1].localeCompare(b[1]));
   select(group,list,k==='country'?'US':'UNSW Sydney');
+  select($('#peer'),[['','No comparison'],...list],'');
 }
 groupList();
 function groups(){
@@ -593,6 +600,7 @@ function groups(){
   });
   $('#groupNote').textContent=k==='country'?'Country follows the recorded affiliation, not nationality.':'Exact names are counted separately. For example, University of New South Wales and UNSW Sydney can describe the same institution. A label change can look like a gain or loss.';
   plot($('#groupTrend'),counts.map(c=>c.get(group.value)||0),label(group)+' · researchers');
+  showAffiliation(k,counts);
   $('#groupHeading').textContent=k==='country'?'Country':'Institution';
   $('#earlier').textContent=date(start.value);$('#later').textContent=date(end.value);
   const a=counts[days.indexOf(start.value)],b=counts[days.indexOf(end.value)];
@@ -604,6 +612,36 @@ function groups(){
     group.value=el.dataset.value;groups();group.focus({preventScroll:true});window.scrollTo(0,0);
   });
 }
+function showAffiliation(k,counts){
+  const peer=$('#peer'),one=group.value,two=peer.value;
+  if(location.protocol!=='file:')history.replaceState(null,'','#groups/'+k+'/'+encodeURIComponent(one)+(two?'/'+encodeURIComponent(two):''));
+  const other=$('#peerTrend');
+  other.replaceChildren();
+  if(two&&two!==one)plot(other,counts.map(c=>c.get(two)||0),label(peer)+' · researchers');
+  $('#groupName').textContent=label(group);
+  const members=(day,v)=>[...data[day].values()].filter(r=>r[k]===v);
+  const from=start.value,to=end.value,now=members(to,one);
+  const linkTo=r=>'<a href="#person/'+r.id+'">'+esc(r.name)+'</a>';
+  const dist=a=>{
+    const hist=new Map();
+    for(const r of a)hist.set(r.h,(hist.get(r.h)||0)+1);
+    return [...hist].sort((a,b)=>a[0]-b[0]).map(([h,n])=>h+' × '+n).join(' · ')||'—';
+  };
+  const summary=(v,title)=>{
+    const a=members(from,v),b=members(to,v);
+    return '<tr><td>'+esc(title)+'</td><td>'+a.length+'</td><td>'+b.length+'</td><td>'+num(b.length-a.length)+'</td><td>'+dist(b)+'</td></tr>';
+  };
+  const prev=new Map(),currentIds=new Set(now.map(r=>r.id));
+  for(const d of days){
+    if(d>to)break;
+    for(const r of members(d,one))if(!currentIds.has(r.id))prev.set(r.id,{r,d});
+  }
+  $('#affiliation').innerHTML='<p>Counts describe representation in the Top 200. The trend charts use independent scales. The table compares the selected dates.</p>'+
+    '<div class="scroll"><table><thead><tr><th>Group</th><th>'+date(from)+'</th><th>'+date(to)+'</th><th>Change</th><th>Later h-index × count</th></tr></thead><tbody>'+summary(one,label(group))+(two&&two!==one?summary(two,label(peer)):'')+'</tbody></table></div>'+
+    '<h2>Researchers on '+date(to)+'</h2>'+(now.length?'<div class="scroll"><table><thead><tr><th>Global rank</th><th>Researcher</th><th>h-index</th><th>Institution</th></tr></thead><tbody>'+now.map(r=>'<tr><td>'+r.rank+'</td><td>'+linkTo(r)+'</td><td>'+r.h+'</td><td>'+esc(r.institution)+'</td></tr>').join('')+'</tbody></table></div>':'<p>No matching researchers in this ranking.</p>')+
+    '<details class="records"><summary>Earlier appearances ('+prev.size+')</summary><p>Last appearance under this label before the selected date. Absence can reflect changes in rank or affiliation labels and does not establish a move.</p>'+[...prev.values()].sort((a,b)=>b.d.localeCompare(a.d)).map(({r,d})=>'<p>'+linkTo(r)+' · '+date(d)+'</p>').join('')+'</details>';
+}
+$('#peer').onchange=groups;
 kind.onchange=()=>{groupList();groups()};
 group.onchange=groups;
 $('#gaps').innerHTML=days.slice(1).flatMap((d,i)=>gap(days[i],d)>45?['<li>'+date(days[i])+' to '+date(d)+'</li>']:[]).join('');
@@ -622,7 +660,17 @@ function route(){
   const key=Object.hasOwn(views,active())?active():'overview';
   for(const id of Object.keys(views))$('#'+id).hidden=id!==key;
   for(const a of all('nav a'))if(a.hash==='#'+key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
-  if(key==='groups')$('#groupPeriod').append($('#period'));
+  if(key==='groups'){
+    $('#groupPeriod').append($('#period'));
+    const [,type,v,w]=location.hash.split('/');
+    if(['institution','country'].includes(type)){
+      kind.value=type;groupList();
+      try{for(const [sel,val] of [[group,v],[$('#peer'),w]]){
+        const name=decodeURIComponent(val||'');
+        if([...sel.options].some(o=>o.value===name))sel.value=name;
+      }}catch{}
+    }
+  }
   if(key==='compare')$('#compare').prepend($('#period'));
   const [heading,intro,draw]=views[key];
   $('h1').textContent=heading;$('#intro').textContent=intro;document.title=heading+' | OptomRankings';

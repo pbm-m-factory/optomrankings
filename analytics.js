@@ -90,6 +90,7 @@
         if (link.pathname==='/vKcWrpupYq8qrPED7') send('nomination-click',true);
         if (link.pathname==='/DZa6B2jJtx85PZwy6') send('correction-click',true);
       }
+      if (link.hostname==='docs.google.com' && link.pathname.startsWith('/forms/')) send('correction-click',true);
       if (link.hostname==='doi.org') send('paper-click',true);
       if (link.hostname==='www.scopus.com') send('scopus-click',true);
       if (link.pathname.endsWith('/projections.html') && link.searchParams.has('author'))

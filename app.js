@@ -21,6 +21,7 @@ const unique=k=>[...new Set(rows.map(r=>r[k]))];
 const display=(k,v)=>k==='country'?countryName(v):v;
 const compare=(a,b)=>String(a).localeCompare(String(b),'en',{sensitivity:'base',numeric:true});
 const normal=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const aliases={"7102337139": ["Jack  Greiner", "Jack Greiner"], "7004108096": ["Michael Kalloniatas", "Michael Kalloniatis"], "55688420400": ["Stephen Anderson", "Steve Anderson"], "6601948787": ["Wendy Marsch-Tootle", "Wendy Marsh-Tootle"], "6602729508": ["Kathryn Dumbleton", "Kathy Dumbleton"]};
 const cutoff=rows.at(-1).h;
 const country=$('#country'), institution=$('#institution'), low=$('#low'), high=$('#high');
 const query=$('#query'), choice=$('#sortChoice'), filters=$('#filters');
@@ -85,7 +86,7 @@ function render(){
   const terms=normal(query.value).split(/\s+/);
   const min=Number(low.value),max=Number(high.value)||Infinity;
   results=rows.filter(r=>{
-    const text=normal([r.name,r.institution,countryName(r.country),r.country,r.id].join(' '));
+    const text=normal([r.name,...(aliases[r.id]||[]),r.institution,countryName(r.country),r.country,r.id].join(' '));
     return (!country.value||country.value===r.country)&&(!institution.value||institution.value===r.institution)
       &&r.h>=min&&r.h<=max&&terms.every(t=>text.includes(t));
   }).sort((a,b)=>direction*compare(display(sort,a[sort]),display(sort,b[sort]))||a.rank-b.rank);
@@ -121,11 +122,34 @@ $('tbody').onclick=e=>{
   const items=[['Institution',r.institution],['Country',countryName(r.country)],['h-index',r.h],
     ['Papers',number(r.papers)],['Citations',number(r.citations)],['Co-authors',number(r.coauthors)],
     ['Publication years',r.first+'–'+r.last],['Publication span',span(r)+' years'],['Scopus ID',r.id]];
+  const former=(aliases[r.id]||[]).filter(n=>n!==r.name);
+  if(former.length)items.push(['Earlier recorded names',former.join(' · ')]);
   const projection = typeof projectionNames !== 'undefined' && projectionNames.has(String(r.id))
     ? ' · <a href="./projections.html?author='+encodeURIComponent(r.id)+'">View h-index projection</a>'
     : '';
-  tr.insertAdjacentHTML('afterend','<tr class="detail"><td colspan="11"><dl>'+items.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escapeHTML(v)+'</dd></div>').join('')+'</dl><a target="_blank" rel="noopener" href="'+profile(r)+'">View Scopus profile ↗</a> · <a href="./history.html#person/'+r.id+'">View ranking history</a>'+projection+' · <a href="#contribute">Suggest a correction</a></td></tr>');
+  tr.insertAdjacentHTML('afterend','<tr class="detail"><td colspan="11"><dl>'+items.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escapeHTML(v)+'</dd></div>').join('')+'</dl><a target="_blank" rel="noopener" href="'+profile(r)+'">View Scopus profile ↗</a> · <a href="./history.html#person/'+r.id+'">View ranking history</a>'+projection+' · <a href="'+escapeHTML(correction(r))+'" target="_blank" rel="noreferrer">Suggest a correction ↗</a> · <button class="textAction" data-link>Copy researcher link</button> · <button class="textAction" data-pdf>Print profile / PDF</button> <span role="status"></span></td></tr>');
 };
+function correction(r){
+ const url=new URL('https://docs.google.com/forms/d/e/1FAIpQLSfyhawNv83rzcGVoQ82TY1fQdVmTSy0k882s49EFm5w7saJRw/viewform');
+ url.searchParams.set('entry.1172805914',r.name+' · Scopus ID '+r.id+' · '+r.institution+'\nSuggested change: ');
+ return url.href;
+}
+async function copyText(value,status){
+ try{await navigator.clipboard.writeText(value);status.textContent='Copied.'}
+ catch{status.textContent='Copy this text manually: '+value}
+}
+$('#cite').onclick=()=>copyText($('#cite').previousElementSibling.textContent+' https://doi.org/10.1080/08164622.2021.1878863',$('#citationStatus'));
+$('tbody').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-link],[data-pdf]');if(!btn)return;
+ const tr=btn.closest('tr'),r=rows[+tr.previousElementSibling.querySelector('.expand').dataset.rank-1];
+ const url=new URL('./history.html#person/'+r.id,location.href).href;
+ if(btn.hasAttribute('data-link'))return copyText(url,tr.querySelector('[role=status]'));
+ const el=document.createElement('div');el.id='profilePrint';
+ el.innerHTML='<h2>OptomRankings · Global Top 200</h2><h1>'+escapeHTML(r.name)+'</h1><p>Global rank '+r.rank+' · '+updated.slice(0,10)+' UTC</p>'+tr.querySelector('dl').outerHTML+'<p>'+escapeHTML(url)+'</p>'+$('.disclaimer').outerHTML;
+ document.body.append(el);document.body.classList.add('printOne');
+ const clean=()=>{el.remove();document.body.classList.remove('printOne')};
+ window.addEventListener('afterprint',clean,{once:true});window.print();
+});
 function clearSelection(){
   query.value=country.value=low.value=high.value=institution.value='';
   institutions();sort='rank';direction=1;
@@ -183,7 +207,7 @@ function chart(){
     }
   }else{
     groups=groupsFor(key,rows).sort((a,b)=>b[1]-a[1]).map(([value,count])=>({
-      label:display(key,value),count,apply(){
+      value,label:display(key,value),count,apply(){
         if(key==='country'){country.value=value;institutions()}else institution.value=value;
       }
     }));
@@ -195,7 +219,7 @@ function chart(){
   $('#groups').textContent=bins?'All '+total+' researchers':visible.length+' of '+groups.length+' '+view;
   $('.axis span').textContent=bins?'h-index range':key==='country'?'Country':'Institution';
   $('#chartNote').textContent='Shares use all '+total+' researchers. '+(bins?'The first and last ranges stop at the observed minimum and maximum.':'Each bar is scaled to the largest group in the full chart.');
-  $('#chart').innerHTML=visible.map(g=>'<button class="chartrow" '+(g.count?'':'disabled')+'><span>'+escapeHTML(g.label)+'</span><span class="track"><i style="width:'+100*g.count/peak+'%"></i></span><strong>'+g.count+'</strong><span>'+(100*g.count/total)+'%</span></button>').join('')||'<p>No matches. Try a shorter search.</p>';
+  $('#chart').innerHTML=visible.map(g=>'<button class="chartrow" '+(g.count?'':'disabled')+'><span>'+escapeHTML(g.label)+'</span><span class="track"><i style="width:'+100*g.count/peak+'%"></i></span><strong>'+g.count+'</strong><span>'+(100*g.count/total)+'%</span></button>'+(bins?'':'<a class="groupLink" aria-label="Profile for '+escapeHTML(g.label)+'" href="./history.html#groups/'+key+'/'+encodeURIComponent(g.value)+'">Profile &amp; trend →</a>')).join('')||'<p>No matches. Try a shorter search.</p>';
   all('.chartrow').forEach((button,i)=>button.onclick=()=>{
     clearSelection();visible[i].apply();render();location.hash='rankings';
   });
@@ -220,4 +244,23 @@ function route(){
 }
 window.addEventListener('hashchange',()=>{route();$('h1').focus({preventScroll:true})});
 $('.skip').onclick=$('#back').onclick=e=>{e.preventDefault();window.scrollTo(0,0);$('h1').focus({preventScroll:true})};
+const memoryKey='optomrankings-filters',remember=$('#remember');
+function persist(){
+ try{
+  if(!remember.checked)localStorage.removeItem(memoryKey);
+  else localStorage.setItem(memoryKey,JSON.stringify([country.value,institution.value,low.value,high.value]));
+ }catch{remember.checked=false;remember.disabled=true}
+}
+try{
+ const values=JSON.parse(localStorage.getItem(memoryKey));
+ if(Array.isArray(values)&&values.length===4){
+  remember.checked=true;
+  [country,institution,low,high].forEach((el,i)=>{
+   if(i===1)institutions();
+   if([...el.options].some(o=>o.value===values[i]))el.value=values[i];
+  });
+ }
+}catch{}
+filters.addEventListener('change',persist);
+all('.reset').forEach(b=>b.addEventListener('click',persist));
 render();route();

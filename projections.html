@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>OptomRankings · Experimental h-index projections</title>
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="Explore three experimental h-index scenarios for optometry researchers and check their accuracy against later observations.">
+<title>OptomRankings · Experimental h-index projections</title>
 <link rel="icon" href="./eye.jpg">
 <link rel="stylesheet" href="./style.css">
 <style>
@@ -38,7 +39,7 @@ nav a{align-self:center;font-weight:550}
 <main id="top">
 <div class="title"><div><h1>h-index projections</h1>
 <p id="intro">Experimental estimates based on existing papers. The official rankings are updated separately.</p></div></div>
-<nav aria-label="Projection views"><button data-page="future">Projections</button><button data-page="method">Method</button><a href="./study-2026.html">2026 accuracy study ↗</a></nav>
+<nav aria-label="Projection views"><button data-page="future">Projections</button><button data-page="method">Method</button><button data-page="test">Accuracy</button></nav>
 <section id="explore">
 <div id="stats"></div>
 <label class="model">Citation rate <select id="model"><option value="0">Lifetime average</option><option value="1">Last three complete years</option><option value="2">Equal blend</option></select></label>
@@ -58,6 +59,27 @@ nav a{align-self:center;font-weight:550}
 <h2>How reliable are the estimates?</h2>
 <p>These scenarios exclude future papers and assume a steady rate for each existing paper. They do not predict rank. Our <a href="./study-2026.html">May 2026 study</a> tested the lifetime method over 212 days in 100 researchers. The three-year scenarios have yet to be validated.</p>
 </article>
+<section id="accuracy" hidden>
+<h2>How close were the projections?</h2>
+<p>Compare each method with the simple assumption that the starting h-index stays unchanged. Short checks cannot establish three-year accuracy.</p>
+<label>Observation period <select id="interval"></select></label>
+<label>Starting h-index <select id="band"></select></label>
+<p id="sample" role="status"></p>
+<div tabindex="0" role="region" aria-label="Accuracy by method" style="overflow:auto"><table><thead><tr><th>Method</th><th>Mean forecast</th><th>Bias</th><th>Mean absolute error</th><th>Exact</th><th>Within 1</th><th>Within 2</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p>Bias is the mean forecast minus the observed mean. Negative values indicate underestimation. Mean absolute error gives the typical size of the error in h-index points, regardless of direction. Percentages include the boundary.</p>
+<p id="sampleNote"></p>
+<p>Only groups with at least five matched researchers are shown. Starting bands are fixed for comparison. Repeated observations may include the same people.</p>
+<a href="./study-2026.html">Inspect the 2026 study by researcher ↗</a>
+</section>
+<style>
+#accuracy{max-width:910px;line-height:1.6;padding:20px 0}
+#accuracy p{margin:14px 0;max-width:78ch}#accuracy label{display:inline-grid;max-width:100%;margin:6px 18px 6px 0;font-size:14px}
+#accuracy select{max-width:100%;min-width:0}
+#accuracy table{min-width:710px;width:100%}
+#accuracy tr>:nth-child(n){display:table-cell!important;text-align:right;white-space:normal;width:auto}
+#accuracy tr>:first-child{text-align:left}
+</style>
+<script src="./validation.js"></script>
 <footer><a href="./index.html">Current rankings</a><a href="./history.html">History</a><div style="flex-basis:100%;line-height:1.55">We use <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> for cookie-free visitor statistics. We count page views and feature use without sending names, Scopus IDs or search terms. <button type="button" id="stats-preference" hidden></button></div>
 <p class="disclaimer"><strong>Note to colleagues:</strong> If the curators of this website become aware of duplicate SCOPUS fields for authors, they will request to SCOPUS that they be merged, although the curators of this website have no control over SCOPUS or its actions. It is the ultimate responsibility of each scholar to keep their SCOPUS profile and records up-to-date as it relates to their rankings that may or may not be maintained on this website. The curators of this information are not responsible for how the information may be used or any damages suffered as a result of the content or its usage.</p></footer>
 </main>
@@ -118,8 +140,24 @@ function render(){
  }
  $('#box').scrollTop=0;
 }
+function drawScores(){
+ const study=checks[Number($('#interval').value)],series=study.bands[+$('#band').value];
+ const mean=x=>x.toFixed(2),pct=x=>Math.round(x*100/series.n)+'%';
+ $('#sample').textContent=series.n+' researchers in this selection · '+study.bands[0].n+' matched out of '+study.size+' overall · Observed mean h-index '+mean(series.observed);
+ $('#scores').innerHTML=series.scores.map(([name,value,bias,mae,...rates])=>'<tr>'+[name,mean(value),mean(bias),mean(mae),...rates.map(pct)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ $('#sampleNote').textContent=study.origin==='2026-05-22'?'The original study compared lifetime projections with December ranking values for 100 researchers. '+(checks.length===1?'Monthly comparisons need a second verified collection.':''):'Monthly checks match Scopus IDs across two long-list collections. Forecasts use only the original papers and citation rates over the elapsed days. Later observations may include new papers or profile corrections. Recent uses the prior three complete years. Blend averages both citation rates.';
+}
+function selectPeriod(){
+ $('#band').replaceChildren(...checks[+$('#interval').value].bands.map((s,i)=>new Option(s.band,i)));
+ drawScores();
+}
+if(typeof checks!=='undefined'){
+ checks.forEach((s,i)=>$('#interval').add(new Option(s.origin+' to '+s.date+' · '+s.days+' days',i)));
+ $('#interval').onchange=selectPeriod;$('#band').onchange=drawScores;selectPeriod();
+}else $('#accuracy').textContent='Accuracy data unavailable. Please reload the page online.';
 function page(which){
- $('article').hidden=which!=='method';$('#explore').hidden=which==='method';
+ $('#accuracy').hidden=which!=='test';
+ $('article').hidden=which!=='method';$('#explore').hidden=which!=='future';
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.page===which));
  render();
 }
@@ -133,5 +171,5 @@ function clearPersonal(){
 }
 $('input').oninput=clearPersonal;
 $('#model').onchange=()=>{applyModel();render()};
-page('future');
+page(location.hash==='#accuracy'?'test':'future');
 </script></body></html>

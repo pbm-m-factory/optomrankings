@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Search the Global Optometrist Top 200 by name, country or institution. Explore Scopus h-indices, publication counts and the ranking method.">
 <title>Global Optometrist Top 200 Research Ranking</title>
 <link rel="icon" type="image/jpeg" sizes="512x512" href="./eye.jpg">
 <link rel="apple-touch-icon" href="./eye.jpg">
@@ -13,9 +14,15 @@
 <script defer src="./snapshot.js"></script>
 <script defer src="./export.js"></script>
 <script defer src="./projection-names.js?v=monthly"></script>
-<script defer src="./app.js?v=projections"></script>
+<script defer src="./app.js?v=research"></script>
 <script defer src="./analytics.js"></script>
-</head>
+<style>
+.textAction,#methodology summary,.groupLink{background:none;color:var(--blue);padding:5px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit;height:auto;text-align:left;display:inline-block}
+#methodology summary:hover{color:var(--blue);background:var(--tint)}#methodology summary:before{content:"+ "}#methodology details[open] summary:before{content:"− "}#methodology details{border-bottom:1px solid var(--line);padding:7px 0}
+.groupLink{display:block;margin:0 0 8px 11px;font-size:14px}
+#profilePrint{display:none}
+@media print{body.printOne>:not(#profilePrint){display:none!important}body.printOne #profilePrint{display:block!important}body.printOne{display:block}#profilePrint p{margin:1em 0}}
+</style></head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <header>
@@ -38,7 +45,7 @@
 <label>Institution<select id="institution"></select></label>
 <fieldset><legend>h-index range</legend>
 <label>From<select id="low"></select></label><label>To<select id="high"></select></label></fieldset>
-<button class="reset">Reset rankings</button>
+<label><input id="remember" type="checkbox" style="width:auto;height:auto"> Remember filters on this device</label><button class="reset">Reset rankings</button>
 </section>
 <div class="help"><a href="#contribute">Suggest a correction</a><a href="https://doi.org/10.1080/08164622.2021.1878863" target="_blank" rel="noopener">Original paper ↗</a></div>
 </aside>
@@ -52,7 +59,7 @@
 <div id="stats"></div>
 <section id="rankings" aria-label="Research rankings">
 <div class="tools">
-<label class="search"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg><input id="query" type="search" aria-label="Search researchers, institutions or Scopus IDs" placeholder="Search researchers, institutions or Scopus IDs"></label>
+<label class="search"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg><input id="query" type="search" aria-label="Search researchers, recorded former names, institutions or Scopus IDs" placeholder="Search researchers, institutions or Scopus IDs"></label>
 <button id="toggle" aria-controls="filters" aria-expanded="false">Filters</button>
 <details id="exports"><summary><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>Export <span aria-hidden="true">▾</span></summary>
 <div><small>Current ranking only</small><button data-format="xlsx">Excel (.xlsx)</button><button data-format="csv">CSV (.csv)</button><button data-format="copy">Copy table</button><button data-format="print">Print / Save PDF</button></div></details>
@@ -88,6 +95,15 @@
 <h2>Curators and citation</h2>
 <p>Philip Morgan, George Morgan, Lyndon Jones, Jason Nichols and Nathan Efron curate the ranking. The <a href="https://optomrankings.com/">official site</a> is scheduled to update daily. This preview checks for new results from the same daily calculation. If an update fails validation, the previous ranking stays available. The timestamp shows when the data was calculated, in UTC.</p>
 <p>Efron N, Morgan PB, Jones LW, Morgan GA, Nichols JJ (2021). <a href="https://doi.org/10.1080/08164622.2021.1878863">Global optometrist top 200 research ranking</a>. <cite>Clinical and Experimental Optometry</cite>, 104(4), 471–485.</p>
+<button class="textAction" id="cite">Copy article citation</button> <span id="citationStatus" role="status"></span>
+<h2>Frequently asked questions</h2>
+<details><summary>Why can my rank fall if my h-index stays the same?</summary><p>Other researchers can move ahead or join the table. The tie rules also depend on publication years, citations and papers.</p></details>
+<details><summary>Why is a researcher missing?</summary><p>Only the first 200 appear here. A researcher may be outside that group or awaiting verification. Search by Scopus ID or use the nomination form below.</p></details>
+<details><summary>Why might my projection start at a different value?</summary><p>The projections use a monthly paper collection. The ranking uses daily Scopus profile figures. Coverage and collection dates can differ.</p></details>
+<details><summary>How do I save a researcher as a PDF?</summary><p>Expand the row, choose Print profile and select Save as PDF in your print dialogue.</p></details>
+<h2>Methodology record</h2>
+<p>13 January 2021 · Original census for the published study.</p>
+<p>December 2026 · Monthly projections added as a separate experiment. They have no effect on global rank. Affiliation comparisons use the labels recorded on each date.</p>
 <h2>Corrections and additions</h2>
 <p><a href="#contribute">Nominate a researcher or suggest a correction</a>. For duplicate profiles or missing publications, request a correction from Scopus directly.</p>
 </article>
