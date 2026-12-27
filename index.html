@@ -14,10 +14,10 @@
 <script defer src="./snapshot.js"></script>
 <script defer src="./export.js"></script>
 <script defer src="./projection-names.js?v=monthly"></script>
-<script defer src="./app.js?v=highlights"></script>
-<link rel="stylesheet" href="./highlights.css">
-<script defer src="./highlights.js"></script>
-<script defer src="./analytics.js?v=highlights"></script>
+<script defer src="./app.js?v=annual"></script>
+<link rel="stylesheet" href="./highlights.css?v=annual">
+<script defer src="./highlights.js?v=annual"></script>
+<script defer src="./analytics.js?v=annual"></script>
 <style>
 .textAction,#methodology summary,.groupLink{background:none;color:var(--blue);padding:5px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit;height:auto;text-align:left;display:inline-block}
 #methodology summary:hover{color:var(--blue);background:var(--tint)}#methodology summary:before{content:"+ "}#methodology details[open] summary:before{content:"− "}#methodology details{border-bottom:1px solid var(--line);padding:7px 0}
@@ -63,11 +63,14 @@
 </div>
 <div id="offlineNote" role="status" hidden></div>
 <section id="honours" aria-labelledby="monthTitle" hidden>
-<div class="headNote"><h2 id="monthTitle">In the past month…</h2><p id="rangeNote"></p><button id="monthToggle" aria-label="Monthly highlights" aria-controls="monthCopy" aria-expanded="true">Hide</button></div>
+<div class="headNote"><div id="periodPicks" role="group" aria-label="Choose an achievement period">
+<button data-span="month" aria-pressed="true">Month</button><button data-span="year" aria-pressed="false">Year</button><button data-span="five" aria-pressed="false">Five years</button></div><h2 id="monthTitle">In the past month…</h2><p id="rangeNote"></p><button id="monthToggle" aria-label="Highlights" aria-controls="monthCopy" aria-expanded="true">Hide</button></div>
 <div class="headCopy" id="monthCopy"><strong>We congratulate:</strong><ul id="headlines"></ul>
-<a href="#achievements" id="allAchievements">All monthly achievements →</a></div>
+<div class="moreHonours"><a href="#achievements" id="allAchievements">All monthly achievements →</a><a href="#achievements/roll">Annual Roll of Honour →</a></div></div>
 </section>
-<section id="achievements" hidden><p id="monthStatus" role="status">Checking the latest archive…</p><div id="monthDetail"></div><p><a href="#rankings">← Return to the rankings</a></p></section>
+<section id="achievements" hidden>
+<div id="detailPeriods"><a href="#achievements">Month</a><a href="#achievements/year">Year</a><a href="#achievements/five">Five years</a><a href="#achievements/roll">Roll of Honour</a></div>
+<div id="yearLinks" hidden></div><p id="monthStatus" role="status">Checking the latest archive…</p><div id="rollStory"></div><div class="shareRoll"><button id="shareHonours">Copy link</button><button id="printHonours">Print / Save PDF</button><span id="copyStatus" role="status"></span></div><div id="monthDetail"></div><p><a href="#rankings">← Return to the rankings</a></p></section>
 <div id="stats"></div>
 <section id="rankings" aria-label="Research rankings">
 <div class="tools">
@@ -127,7 +130,7 @@
 <p>For a name or affiliation change, identify the researcher and describe what needs updating. For split profiles or publication errors, use the researcher’s profile link in the rankings to check their Scopus record.</p>
 <p><a href="https://forms.gle/DZa6B2jJtx85PZwy6" target="_blank" rel="noopener">Open the live corrections form ↗</a></p>
 </article>
-<footer><button id="installHelp" hidden aria-haspopup="dialog">How to install</button><a href="#achievements">Monthly achievements</a><a href="#contribute">Nominations and corrections</a><a href="https://doi.org/10.1080/08164622.2021.1878863">Efron et al. (2021) ↗</a><a href="https://optomrankings.com/">Official website ↗</a><a href="#top" id="back">Back to top ↑</a>
+<footer><button id="installHelp" hidden aria-haspopup="dialog">How to install</button><a href="#achievements">Monthly achievements</a><a href="#achievements/roll">Roll of Honour</a><a href="#contribute">Nominations and corrections</a><a href="https://doi.org/10.1080/08164622.2021.1878863">Efron et al. (2021) ↗</a><a href="https://optomrankings.com/">Official website ↗</a><a href="#top" id="back">Back to top ↑</a>
 <div style="flex-basis:100%;line-height:1.55">We use <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> for cookie-free visitor statistics. We count page views and feature use without sending names, Scopus IDs or search terms. <button type="button" id="stats-preference" hidden></button></div>
 <p class="disclaimer"><strong>Note to colleagues:</strong> If the curators of this website become aware of duplicate SCOPUS fields for authors, they will request to SCOPUS that they be merged, although the curators of this website have no control over SCOPUS or its actions. It is the ultimate responsibility of each scholar to keep their SCOPUS profile and records up-to-date as it relates to their rankings that may or may not be maintained on this website. The curators of this information are not responsible for how the information may be used or any damages suffered as a result of the content or its usage.</p>
 </footer>

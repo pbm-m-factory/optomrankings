@@ -81,8 +81,15 @@
     if (!target) return;
     if (['installApp','installHelp'].includes(target.id))send('install-help',true);
     if (target.id==='nativeInstall')send('install-request',true);
-    if (target.matches('a') && target.closest('#honours')) send('monthly-headline-click',true);
-    if (target.closest('#monthDetail') && target.matches('a'))send('monthly-history-click',true);
+    const span=target.dataset.span;
+    if(['month','year','five'].includes(span))send('choose-'+span,true);
+    const period=new Map([['year','annual'],['five','five-year'],['roll','roll']]).get(location.hash.split('/')[1])||'monthly';
+    if (target.matches('a') && target.closest('#honours')){
+      const view=document.querySelector('#periodPicks [aria-pressed=true]')?.dataset.span;
+      send((view==='year'?'annual':view==='five'?'five-year':'monthly')+'-headline-click',true);
+    }
+    if(target.closest('#monthDetail,#rollStory')&&target.matches('a'))send(period+'-history-click',true);
+    if(target.matches('a[href^="#achievements/roll"]'))send('roll-open',true);
     if (target.matches('.expand[aria-expanded="false"]')) send('open-details',true);
     const format=target.dataset.format;
     if (['csv','xlsx','print','copy'].includes(format)) send('export-click-'+format,true);

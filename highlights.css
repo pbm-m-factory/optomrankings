@@ -62,3 +62,45 @@
 #honours:has(#monthCopy[hidden]) #monthToggle{margin:0 0 0 auto}
 #honours:has(#monthCopy[hidden]) #rangeNote{margin:0}
 @media(max-width:420px){.headNote{grid-template-columns:1fr auto}#honours:has(#monthCopy[hidden]) #rangeNote{display:none}}
+
+/* Keep the period controls available even with the congratulations collapsed. */
+#honours{grid-template-columns:minmax(226px,24%) 1fr}
+#periodPicks,#detailPeriods,#yearLinks,.moreHonours,.shareRoll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+#periodPicks{margin-bottom:9px;gap:14px}
+#periodPicks button,#detailPeriods a,#yearLinks a{font-size:14px;line-height:2.1;border-bottom:2px solid transparent;white-space:nowrap}
+#periodPicks button{font-size:13px}
+#periodPicks button[aria-pressed=true],#detailPeriods [aria-current],#yearLinks [aria-current]{border-color:var(--blue);color:var(--ink);font-weight:650}
+#monthTitle{font-size:21px}
+#monthToggle{margin-top:0}
+.moreHonours a,.shareRoll button{font-size:13px;text-underline-offset:3px;text-decoration:underline}
+#honours:has(#monthCopy[hidden]) #periodPicks{margin:0}
+#detailPeriods{border-bottom:1px solid var(--line);margin-bottom:10px}
+#yearLinks{margin-bottom:12px}
+#monthStatus{font-size:15px;margin:14px 0}
+#rollStory{padding-left:16px;border-left:3px solid var(--iris)}
+#rollStory ul{padding:0 0 0 18px;margin:6px 0}
+#rollStory li{padding:3px 0}
+#rollStory a{font-weight:600}
+.shareRoll{padding-top:10px}
+#copyStatus{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:1100px){
+ #honours .headNote,#honours:has(#monthCopy[hidden]) .headNote{display:grid;grid-template-columns:1fr auto;gap:0 6px;align-items:center}
+ #honours .headNote #periodPicks{grid-column:1;grid-row:1;margin:0 0 4px;gap:18px}
+ #honours .headNote #monthToggle{grid-column:2;grid-row:1;margin:0 0 4px}
+ #honours .headNote #monthTitle{grid-column:1;grid-row:2}
+ #honours .headNote #rangeNote{grid-column:2;grid-row:2}
+ #honours:has(#monthCopy[hidden]) :is(#rangeNote,#monthTitle){display:none}
+}
+@media(max-width:470px){
+ #honours .headNote #monthTitle,#honours .headNote #rangeNote{grid-column:1/-1}
+ #honours .headNote #rangeNote{grid-row:3}
+ #detailPeriods{gap:4px 12px}
+ #detailPeriods a,#yearLinks a{font-size:13px}
+ #yearLinks{gap:4px 12px}
+ .moreHonours{gap:4px 12px}
+}
+@media print{
+ #achievements :is(#detailPeriods,#yearLinks,.shareRoll),#achievements>p:last-child{display:none}
+ #achievements li,#rollStory{break-inside:avoid}
+ #achievements h2{break-after:avoid}
+}

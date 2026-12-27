@@ -35,13 +35,13 @@ const pages={
   methodology:['Methodology','Eligibility, ranking criteria and interpretation of the Scopus data.'],
   contribute:['Nominations and corrections','Both forms send submissions to the curators of the live ranking.']
 };
-const page=()=>location.hash==='#analysis'?'countries':Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'rankings';
+const page=()=>location.hash.startsWith('#achievements/')?'achievements':location.hash==='#analysis'?'countries':Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'rankings';
 const number=n=>n.toLocaleString('en-GB');
 const profile=r=>'https://www.scopus.com/authid/detail.uri?authorId='+encodeURIComponent(r.id);
 const span=r=>r.last-r.first;
 const total=rows.length;
 const indices=unique('h').sort((a,b)=>a-b);
-$('#stats').innerHTML='<a href="#countries"><b>'+unique('country').length+'</b> countries</a><a href="#institutions"><b>'+unique('institution').length+'</b> institutions</a><a href="#distribution">Scopus h-index <b>'+cutoff+'–'+indices.at(-1)+'</b></a><a href="#methodology">How ties are resolved</a>';
+$('#stats').innerHTML='<a href="#countries"><b>'+unique('country').length+'</b> countries</a><a href="#institutions"><b>'+unique('institution').length+'</b> institutions</a><a href="#distribution">Scopus h-index <b>'+cutoff+'–'+indices.at(-1)+'</b></a><a href="#methodology">Methodology</a>';
 $('#cutoff').textContent='The cutoff in this snapshot is '+cutoff+'. '+rows.filter(r=>r.h===cutoff).length+' researchers in the Top 200 share that h-index. Other researchers with the same index may fall below rank 200 after tie-breaking. Filtering and sorting preserve the published global ranks.';
 
 function options(select,list,first){
@@ -231,7 +231,7 @@ function route(){
   for(const id of ['rankings','methodology','contribute','achievements'])$('#'+id).hidden=key!==id;
   $('#analysis').hidden=!analysis;
   $('#stats').hidden=key!=='rankings';
-  $('#honours').hidden=key!=='rankings'||!$('#headlines').childElementCount;
+  $('#honours').hidden=key!=='rankings'||!$('#honours').dataset.ready;
   for(const link of all('nav a')){
     if(link.hash==='#'+key)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
