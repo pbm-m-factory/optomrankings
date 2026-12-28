@@ -15,8 +15,8 @@
 <script defer src="./export.js"></script>
 <script defer src="./projection-names.js?v=monthly"></script>
 <script defer src="./app.js?v=calendar"></script>
-<link rel="stylesheet" href="./highlights.css?v=annual">
-<script defer src="./highlights.js?v=calendar"></script>
+<link rel="stylesheet" href="./highlights.css?v=periods">
+<script defer src="./highlights.js?v=periods"></script>
 <script defer src="./analytics.js?v=annual"></script>
 <style>
 .textAction,#methodology summary,.groupLink{background:none;color:var(--blue);padding:5px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit;height:auto;text-align:left;display:inline-block}
@@ -64,7 +64,7 @@
 <div id="offlineNote" role="status" hidden></div>
 <section id="honours" aria-labelledby="monthTitle" hidden>
 <div class="headNote"><div id="periodPicks" role="group" aria-label="Choose an achievement period">
-<button data-span="month" aria-pressed="true">Month</button><button data-span="year" aria-pressed="false">Year</button><button data-span="five" aria-pressed="false">Five years</button></div><h2 id="monthTitle">In the past month…</h2><p id="rangeNote"></p><button id="monthToggle" aria-label="Highlights" aria-controls="monthCopy" aria-expanded="true">Hide</button></div>
+<button data-span="month" aria-pressed="true">Month</button><button data-span="year" aria-pressed="false">Year</button><button data-span="five" aria-pressed="false">Five years</button></div><h2 id="monthTitle">Monthly achievements</h2><p id="rangeNote"></p><button id="monthToggle" aria-label="Highlights" aria-controls="monthCopy" aria-expanded="true">Hide</button></div>
 <div class="headCopy" id="monthCopy"><strong>We congratulate:</strong><ul id="headlines"></ul>
 <div class="moreHonours"><a href="#achievements" id="allAchievements">All monthly achievements →</a><a href="#achievements/roll">Annual Roll of Honour →</a></div></div>
 </section>

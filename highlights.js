@@ -91,13 +91,20 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
   const days=Object.keys(archive.days).filter(d=>d<=end).sort();
   const years=[...new Set(days.map(d=>d.slice(0,4)))].reverse();
   const saved=new Map();
+  const previousYear=()=>Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric'}).format(new Date()))-1;
+  function annualResult(year){
+    const entry=calendar(String(year));
+    if(!entry.last?.startsWith(year+'-12'))return null;
+    return entry.result&&{...entry.result,coverage:entry.label};
+  }
   function comparePeriod(key){
-    if(!saved.has(key))saved.set(key,achievementsFor(archive,rows,end,key));
+    if(!saved.has(key))saved.set(key,key==='year'?annualResult(previousYear()):achievementsFor(archive,rows,end,key));
     return saved.get(key);
   }
   function calendar(year){
     const annual=days.filter(d=>d.startsWith(year+'-'));
     const last=annual.at(-1);
+    if(!last)return {result:null};
     const prior=days.filter(d=>d.startsWith((Number(year)-1)+'-12')).at(-1);
     const first=prior||annual[0];
     const result=first===last?null:achievementsFor(archive,last===end?rows:null,last,'year',first);
@@ -151,10 +158,17 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
   const href=k=>k==='month'?'#achievements':'#achievements/'+k;
   function renderHome(){
     const r=comparePeriod(selected);
-    $('#monthTitle').textContent=periods[selected][0];
-    $('#rangeNote').textContent=r?(selected==='month'?monthLabel(r):range(r)):'Comparison unavailable';
+    const calendarView=selected!=='five';
+    const label=r&&(selected==='month'?monthLabel(r):r.end.slice(0,4));
+    const partial=selected==='year'&&r&&(r.start!==(Number(label)-1)+'-12-31'||r.end!==label+'-12-31');
+    const note=$('#rangeNote');
+    note.textContent=!r?'Comparison unavailable':partial?'Partial year · '+range(r):calendarView?'':range(r);
+    note.hidden=!note.textContent;
     $('#headlines').innerHTML=r?headlines(r,selected==='month'):'';
-    $('#monthCopy strong').textContent=$('#headlines').childElementCount?'We congratulate:':'Explore the archive for more achievements.';
+    const hasStories=$('#headlines').childElementCount>0;
+    $('#monthTitle').textContent=calendarView&&hasStories?'For '+label+', we congratulate…':calendarView?periods[selected][1]:periods[selected][0];
+    $('#monthCopy strong').hidden=calendarView&&hasStories;
+    $('#monthCopy strong').textContent=hasStories?'We congratulate:':'Explore the archive for more achievements.';
     $('#allAchievements').textContent='All '+periods[selected][1].toLowerCase()+' →';
     $('#allAchievements').href=href(selected);
     all('#periodPicks button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.span===selected)));
@@ -180,7 +194,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
       section('Celebrating h-index increases',gains,x=>x.old.h+' → '+x.h+'  (+'+x.points+')')+
       '<h2>About this comparison</h2><p>'+r.matched+' researchers appeared on both dates. '+gains.length+' of them increased their h-index. '+
       (monthly?'The h-index at rank 200 '+(latest===cutoff?'remained at '+latest:'changed '+move(cutoff,latest))+'. ':'')+'</p>'+
-      '<p>'+(key==='roll'?'We use the last December ranking of the previous year and the last available ranking of the selected year. Where December is missing, we start at the first record in the selected year and label the shorter period.':
+      '<p>'+(key==='roll'||key==='year'?'We use the last December ranking of the previous year and the last available ranking of the selected year. Where December is missing, we start at the first record in the selected year and label the shorter period.':
        monthly?'We compare the last available rankings for two consecutive calendar months ('+range(r)+'). Both must be within four days of month end.':
        'We compare the latest Top 200 with the closest ranking to '+periods[key][2]+' earlier. The dates reflect the available records.')+
       (monthly?' First appearances and returns refer to researchers absent at the start. Earlier Scopus IDs distinguish returning researchers.':'')+'</p>'+
@@ -214,7 +228,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
       }else unavailable();
       return;
     }
-    status.textContent=key==='month'?monthLabel(result):(roll?entry.label+' · ':'')+range(result);
+    status.textContent=key==='month'?monthLabel(result):key==='year'?result.end.slice(0,4)+' · '+result.coverage+' · '+range(result):(roll?entry.label+' · ':'')+range(result);
     const story=headlines(result,key==='month');
     if(story)$('#rollStory').innerHTML='<strong>We congratulate:</strong><ul>'+story+'</ul>';
     $('#monthDetail').innerHTML=details(result,key);
@@ -227,6 +241,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
     if(next===boundary)return;
     boundary=next;
     saved.delete('month');
+    saved.delete('year');
     try{renderHome();renderDetail()}catch{unavailable()}
   }
   window.addEventListener('pageshow',checkMonth);
