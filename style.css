@@ -69,6 +69,7 @@ table{border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nu
 th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #d8e6eb}
 th{position:sticky;top:var(--bar);z-index:2;background:#dcf2fe;border-block:1px solid #b9cce0;padding-block:0}
 th button{width:100%;display:flex;align-items:center;justify-content:end;gap:4px;color:var(--ink);font-weight:600;font-size:12px;white-space:nowrap;min-height:39px}
+th button[data-key="rank"]{white-space:normal;text-align:right}
 th button:after{content:"↕";color:#577189}
 [aria-sort] button,[aria-sort] button:after{color:var(--blue)}
 [aria-sort=ascending] button:after{content:"↑"}

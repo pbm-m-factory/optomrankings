@@ -1,14 +1,27 @@
 // Use a single validated archive for both dates. No long-list data or live API access.
-function achievementsFor(archive, current, end, period='month', fixedStart=null) {
+function monthEnds(now){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric'}).formatToParts(now);
+  const part=k=>Number(parts.find(p=>p.type===k).value);
+  return [2,1].map(offset=>new Date(Date.UTC(part('year'),part('month')-offset,0)).toISOString().slice(0,10));
+}
+function achievementsFor(archive, current, end, period='month', fixedStart=null, now=new Date()) {
+  if(period==='month'){
+    const [before,after]=monthEnds(now).map(boundary=>Object.keys(archive.days)
+      .filter(d=>d<=end&&d<=boundary&&Date.parse(boundary)-Date.parse(d)<=4*86400000).sort().at(-1));
+    if(!before||!after)return null;
+    fixedStart=before;
+    if(after!==end)current=null;
+    end=after;
+  }
   const dates=Object.keys(archive.days).filter(d=>d<=end).sort();
   const target=new Date(end);
   const day=target.getUTCDate();
   target.setUTCDate(1);
-  target.setUTCMonth(target.getUTCMonth()-(period==='five'?60:period==='year'?12:1)+1,0);
+  target.setUTCMonth(target.getUTCMonth()-(period==='five'?60:12)+1,0);
   target.setUTCDate(Math.min(day,target.getUTCDate()));
   const distance=d=>Math.abs(Date.parse(d)-target.getTime());
   const start=fixedStart||dates.filter(d=>d<end).sort((a,b)=>distance(a)-distance(b)||b.localeCompare(a))[0];
-  const tolerance=period==='five'?183:period==='year'?31:4;
+  const tolerance=period==='five'?183:31;
   if(!start||start>=end||(!fixedStart&&distance(start)>tolerance*86400000)) return null;
   function list(d){
     const a=archive.days[d].map(([i,h],n)=>{
@@ -92,6 +105,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null)
       last.endsWith('12-31')&&first.endsWith('12-31')?'Calendar year':'Partial year';
     return {result,label,last};
   }
+  const monthLabel=r=>new Date(r.end).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
   const range=r=>dateText(r.start)+' – '+dateText(r.end);
   function headlines(r,monthly){
     const {newcomers,returns,gains,rises,landmarks}=r;
@@ -138,7 +152,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null)
   function renderHome(){
     const r=comparePeriod(selected);
     $('#monthTitle').textContent=periods[selected][0];
-    $('#rangeNote').textContent=r?range(r):'Comparison unavailable';
+    $('#rangeNote').textContent=r?(selected==='month'?monthLabel(r):range(r)):'Comparison unavailable';
     $('#headlines').innerHTML=r?headlines(r,selected==='month'):'';
     $('#monthCopy strong').textContent=$('#headlines').childElementCount?'We congratulate:':'Explore the archive for more achievements.';
     $('#allAchievements').textContent='All '+periods[selected][1].toLowerCase()+' →';
@@ -167,6 +181,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null)
       '<h2>About this comparison</h2><p>'+r.matched+' researchers appeared on both dates. '+gains.length+' of them increased their h-index. '+
       (monthly?'The h-index at rank 200 '+(latest===cutoff?'remained at '+latest:'changed '+move(cutoff,latest))+'. ':'')+'</p>'+
       '<p>'+(key==='roll'?'We use the last December ranking of the previous year and the last available ranking of the selected year. Where December is missing, we start at the first record in the selected year and label the shorter period.':
+       monthly?'We compare the last available rankings for two consecutive calendar months ('+range(r)+'). Both must be within four days of month end.':
        'We compare the latest Top 200 with the closest ranking to '+periods[key][2]+' earlier. The dates reflect the available records.')+
       (monthly?' First appearances and returns refer to researchers absent at the start. Earlier Scopus IDs distinguish returning researchers.':'')+'</p>'+
       '<p>We match Scopus IDs on both dates and include ties for the ten largest rises. Milestones are multiples of ten from 30 onwards reached by the end date for the first time in the available records. Archive gaps, corrections and profile mergers can affect recorded changes.</p>'+
@@ -199,11 +214,22 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null)
       }else unavailable();
       return;
     }
-    status.textContent=(roll?entry.label+' · ':'')+range(result);
+    status.textContent=key==='month'?monthLabel(result):(roll?entry.label+' · ':'')+range(result);
     const story=headlines(result,key==='month');
     if(story)$('#rollStory').innerHTML='<strong>We congratulate:</strong><ul>'+story+'</ul>';
     $('#monthDetail').innerHTML=details(result,key);
   }
   try{renderHome();renderDetail()}catch{unavailable()}
   window.addEventListener('hashchange',renderDetail);
+  let boundary=monthEnds(new Date())[1];
+  function checkMonth(){
+    const next=monthEnds(new Date())[1];
+    if(next===boundary)return;
+    boundary=next;
+    saved.delete('month');
+    try{renderHome();renderDetail()}catch{unavailable()}
+  }
+  window.addEventListener('pageshow',checkMonth);
+  document.addEventListener('visibilitychange',checkMonth);
+  setInterval(checkMonth,60000);
 })();

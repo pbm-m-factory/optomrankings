@@ -10,13 +10,13 @@
 <link rel="apple-touch-icon" href="./eye.jpg">
 <meta name="theme-color" content="#b3e3fc">
 
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=calendar">
 <script defer src="./snapshot.js"></script>
 <script defer src="./export.js"></script>
 <script defer src="./projection-names.js?v=monthly"></script>
-<script defer src="./app.js?v=annual"></script>
+<script defer src="./app.js?v=calendar"></script>
 <link rel="stylesheet" href="./highlights.css?v=annual">
-<script defer src="./highlights.js?v=annual"></script>
+<script defer src="./highlights.js?v=calendar"></script>
 <script defer src="./analytics.js?v=annual"></script>
 <style>
 .textAction,#methodology summary,.groupLink{background:none;color:var(--blue);padding:5px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit;height:auto;text-align:left;display:inline-block}
@@ -83,7 +83,7 @@
 <div class="summary"><span role="status" id="status"></span><button class="reset">Reset</button>
 <label id="sortMobile">Sort by <select id="sortChoice"></select></label></div>
 <div id="message" role="status"></div>
-<table><caption class="sr">Global ranks by Scopus h-index. Select a heading to sort or expand a researcher for full details.</caption><thead><tr></tr></thead><tbody></tbody></table>
+<table><caption class="sr">Rows are numbered in the displayed order. Select a heading to sort or expand a researcher for their global rank and full details.</caption><thead><tr></tr></thead><tbody></tbody></table>
 <p id="empty" hidden>No researchers match this selection. <button class="reset">Clear filters</button></p>
 </section>
 <section id="analysis" hidden aria-label="Analysis of the full Top 200">

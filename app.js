@@ -42,7 +42,7 @@ const span=r=>r.last-r.first;
 const total=rows.length;
 const indices=unique('h').sort((a,b)=>a-b);
 $('#stats').innerHTML='<a href="#countries"><b>'+unique('country').length+'</b> countries</a><a href="#institutions"><b>'+unique('institution').length+'</b> institutions</a><a href="#distribution">Scopus h-index <b>'+cutoff+'–'+indices.at(-1)+'</b></a><a href="#methodology">Methodology</a>';
-$('#cutoff').textContent='The cutoff in this snapshot is '+cutoff+'. '+rows.filter(r=>r.h===cutoff).length+' researchers in the Top 200 share that h-index. Other researchers with the same index may fall below rank 200 after tie-breaking. Filtering and sorting preserve the published global ranks.';
+$('#cutoff').textContent='The cutoff in this snapshot is '+cutoff+'. '+rows.filter(r=>r.h===cutoff).length+' researchers in the Top 200 share that h-index. Other researchers with the same index may fall below rank 200 after tie-breaking. The first column counts from 1 in the order shown. Expand a row to see the published global rank.';
 
 function options(select,list,first){
   const previous=select.value;
@@ -69,7 +69,7 @@ for(const select of [low,high]){
 let sort='rank', direction=1, results=[];
 $('thead tr').innerHTML=keys.map(k=>'<th scope="col"><button data-key="'+k+'">'+labels[k]+'</button></th>').join('')+'<th scope="col" aria-label="Details"></th>';
 for(const k of keys){
-  for(const d of [1,-1])choice.add(new Option(labels[k]+(d===1?' ↑':' ↓'),k+':'+d));
+  for(const d of [1,-1])choice.add(new Option((k==='rank'?'Global rank':labels[k])+(d===1?' ↑':' ↓'),k+':'+d));
 }
 choice.onchange=()=>{const [k,d]=choice.value.split(':');sort=k;direction=Number(d);render()};
 all('th button').forEach(b=>b.onclick=()=>{
@@ -105,13 +105,18 @@ function render(){
   $('#status').textContent=summary.join(' · ');
   const order=document.createElement('span');
   order.className='order';
-  order.textContent=' · '+labels[sort]+(direction===1?' ↑':' ↓');
+  order.textContent=' · '+(sort==='rank'?'Global rank':labels[sort])+(direction===1?' ↑':' ↓');
   $('#status').append(order);
   $('#message').textContent='';
   all('.reset').forEach(b=>b.hidden=!(active.length||query.value||sort!=='rank'||direction!==1));
   $('#empty').hidden=!!results.length;
   all('[data-format]').forEach(b=>b.disabled=!results.length);
-  $('tbody').innerHTML=results.map(r=>'<tr>'+keys.map(k=>'<td>'+cell(r,k)+'</td>').join('')+
+  const heading=$('th [data-key="rank"]');
+  const metric=direction===-1&&['papers','citations','coauthors','h'].includes(sort);
+  heading.textContent=results.length!==total?'Position':sort==='rank'&&direction===1?'Rank':metric?labels[sort]+' rank':'Position';
+  heading.title='Sort by global rank';
+  heading.setAttribute('aria-label',heading.textContent+'. Sort by global rank');
+  $('tbody').innerHTML=results.map((r,i)=>'<tr>'+keys.map(k=>'<td>'+(k==='rank'?i+1:cell(r,k))+'</td>').join('')+
     '<td><button class="expand" aria-expanded="false" aria-label="Details for '+escapeHTML(r.name)+'" data-rank="'+r.rank+'"></button></td></tr>').join('');
 }
 $('tbody').onclick=e=>{
@@ -120,7 +125,7 @@ $('tbody').onclick=e=>{
   const open=b.getAttribute('aria-expanded')==='true';
   b.setAttribute('aria-expanded',String(!open));
   if(open){tr.nextElementSibling.remove();return}
-  const items=[['Institution',r.institution],['Country',countryName(r.country)],['h-index',r.h],
+  const items=[['Global rank',r.rank],['Institution',r.institution],['Country',countryName(r.country)],['h-index',r.h],
     ['Papers',number(r.papers)],['Citations',number(r.citations)],['Co-authors',number(r.coauthors)],
     ['Publication years',r.first+'–'+r.last],['Publication span',span(r)+' years'],['Scopus ID',r.id]];
   const former=(aliases[r.id]||[]).filter(n=>n!==r.name);
@@ -146,7 +151,7 @@ $('tbody').addEventListener('click',e=>{
  const url=new URL('./history.html#person/'+r.id,location.href).href;
  if(btn.hasAttribute('data-link'))return copyText(url,tr.querySelector('[role=status]'));
  const el=document.createElement('div');el.id='profilePrint';
- el.innerHTML='<h2>OptomRankings · Global Top 200</h2><h1>'+escapeHTML(r.name)+'</h1><p>Global rank '+r.rank+' · '+updated.slice(0,10)+' UTC</p>'+tr.querySelector('dl').outerHTML+'<p>'+escapeHTML(url)+'</p>'+$('.disclaimer').outerHTML;
+ el.innerHTML='<h2>OptomRankings · Global Top 200</h2><h1>'+escapeHTML(r.name)+'</h1><p>'+updated.slice(0,10)+' UTC</p>'+tr.querySelector('dl').outerHTML+'<p>'+escapeHTML(url)+'</p>'+$('.disclaimer').outerHTML;
  document.body.append(el);document.body.classList.add('printOne');
  const clean=()=>{el.remove();document.body.classList.remove('printOne')};
  window.addEventListener('afterprint',clean,{once:true});window.print();
