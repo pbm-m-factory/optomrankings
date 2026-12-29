@@ -78,8 +78,9 @@ th button:after{content:"↕";color:#577189}
 [aria-sort] button,[aria-sort] button:after{color:var(--blue)}
 [aria-sort=ascending] button:after{content:"↑"}
 [aria-sort=descending] button:after{content:"↓"}
-th:nth-child(-n+4) button{justify-content:start}
-td:nth-child(-n+4){text-align:left}
+#rankings th button{justify-content:flex-start;text-align:left}
+#rankings tr>:is(th,td):not(:last-child){text-align:left}
+.detail td{text-align:left}
 td:first-child{font-weight:600;padding-left:12px}
 td:nth-child(2),td:nth-child(3){max-width:21vw;overflow-wrap:anywhere}
 td:nth-child(2) a{font-weight:550}
