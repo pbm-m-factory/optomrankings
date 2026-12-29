@@ -1,4 +1,4 @@
-const snapshot = {updated:"2026-12-28T20:06:11Z",rows:[
+const snapshot = {updated:"2026-12-29T21:12:03Z",rows:[
 {"rank": 1, "name": "Konrad Pesudovs", "id": "7004576721", "institution": "UNSW Sydney", "country": "AU", "h": 96, "papers": 360, "citations": 173276, "coauthors": 9284, "first": 1992, "last": 2026},
 {"rank": 2, "name": "Nathan Efron", "id": "7006133801", "institution": "Queensland University of Technology", "country": "AU", "h": 75, "papers": 519, "citations": 18948, "coauthors": 394, "first": 1977, "last": 2026},
 {"rank": 3, "name": "Robert Hess", "id": "7402478826", "institution": "McGill University", "country": "CA", "h": 73, "papers": 487, "citations": 20215, "coauthors": 429, "first": 1971, "last": 2026},
@@ -28,7 +28,7 @@ const snapshot = {updated:"2026-12-28T20:06:11Z",rows:[
 {"rank": 27, "name": "Himal Kandel", "id": "57226834655", "institution": "University of Sydney", "country": "AU", "h": 58, "papers": 127, "citations": 76594, "coauthors": 6551, "first": 2011, "last": 2026},
 {"rank": 28, "name": "Rebecca Ivers", "id": "55149105300", "institution": "UNSW Sydney", "country": "AU", "h": 57, "papers": 409, "citations": 43509, "coauthors": 4441, "first": 1997, "last": 2027},
 {"rank": 29, "name": "Claire Vajdic", "id": "6603573607", "institution": "UNSW Sydney", "country": "AU", "h": 57, "papers": 248, "citations": 13127, "coauthors": 1263, "first": 1995, "last": 2026},
-{"rank": 30, "name": "Shahina Pardhan", "id": "7003706887", "institution": "Anglia Ruskin University", "country": "UK", "h": 57, "papers": 297, "citations": 37131, "coauthors": 9801, "first": 1987, "last": 2027},
+{"rank": 30, "name": "Shahina Pardhan", "id": "7003706887", "institution": "Anglia Ruskin University", "country": "UK", "h": 57, "papers": 297, "citations": 37131, "coauthors": 9800, "first": 1987, "last": 2027},
 {"rank": 31, "name": "Mark Bullimore", "id": "7006517768", "institution": "University of Houston", "country": "US", "h": 56, "papers": 223, "citations": 12241, "coauthors": 486, "first": 1986, "last": 2026},
 {"rank": 32, "name": "David Atchison", "id": "7005973301", "institution": "Queensland University of Technology", "country": "AU", "h": 56, "papers": 360, "citations": 11320, "coauthors": 1969, "first": 1979, "last": 2026},
 {"rank": 33, "name": "Jason Nichols", "id": "57222324166", "institution": "University of Alabama at Birmingham", "country": "US", "h": 55, "papers": 193, "citations": 15073, "coauthors": 469, "first": 1999, "last": 2025},
@@ -72,7 +72,7 @@ const snapshot = {updated:"2026-12-28T20:06:11Z",rows:[
 {"rank": 71, "name": "Raymond Applegate", "id": "7006662897", "institution": "University of Houston", "country": "US", "h": 44, "papers": 146, "citations": 7656, "coauthors": 175, "first": 1975, "last": 2026},
 {"rank": 72, "name": "Michael Kalloniatis", "id": "7004108096", "institution": "University of Houston", "country": "US", "h": 43, "papers": 267, "citations": 6802, "coauthors": 282, "first": 1990, "last": 2026},
 {"rank": 73, "name": "Donald Korb", "id": "7004579531", "institution": "Korb Associates Boston", "country": "US", "h": 43, "papers": 102, "citations": 7946, "coauthors": 124, "first": 1968, "last": 2022},
-{"rank": 74, "name": "Uchechukwu Osuagwu", "id": "46062324800", "institution": "Western Sydney University", "country": "AU", "h": 42, "papers": 224, "citations": 36357, "coauthors": 9272, "first": 2011, "last": 2027},
+{"rank": 74, "name": "Uchechukwu Osuagwu", "id": "46062324800", "institution": "Western Sydney University", "country": "AU", "h": 42, "papers": 224, "citations": 36357, "coauthors": 9271, "first": 2011, "last": 2027},
 {"rank": 75, "name": "Laura Downie", "id": "57196316525", "institution": "University of Melbourne", "country": "AU", "h": 42, "papers": 166, "citations": 6339, "coauthors": 503, "first": 2007, "last": 2026},
 {"rank": 76, "name": "Robin Chalmers", "id": "7103412546", "institution": "Clinical Trial Consultant", "country": "US", "h": 42, "papers": 103, "citations": 7864, "coauthors": 213, "first": 1987, "last": 2026},
 {"rank": 77, "name": "John Flanagan", "id": "7201481952", "institution": "University of California, Berkeley", "country": "US", "h": 42, "papers": 189, "citations": 5983, "coauthors": 482, "first": 1984, "last": 2026},
