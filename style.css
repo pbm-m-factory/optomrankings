@@ -69,7 +69,11 @@ table{border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nu
 th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #d8e6eb}
 th{position:sticky;top:var(--bar);z-index:2;background:#dcf2fe;border-block:1px solid #b9cce0;padding-block:0}
 th button{width:100%;display:flex;align-items:center;justify-content:end;gap:4px;color:var(--ink);font-weight:600;font-size:12px;white-space:nowrap;min-height:39px}
-th button[data-key="rank"]{white-space:normal;text-align:right}
+th:first-child:has([data-key="rank"]){width:1%}
+th button[data-key="rank"]{white-space:normal;text-align:left}
+@media screen and (min-width:901px){
+  #rankings td:nth-child(2){width:clamp(196px,19vw,260px)}
+}
 th button:after{content:"↕";color:#577189}
 [aria-sort] button,[aria-sort] button:after{color:var(--blue)}
 [aria-sort=ascending] button:after{content:"↑"}
@@ -79,7 +83,8 @@ td:nth-child(-n+4){text-align:left}
 td:first-child{font-weight:600;padding-left:12px}
 td:nth-child(2),td:nth-child(3){max-width:21vw;overflow-wrap:anywhere}
 td:nth-child(2) a{font-weight:550}
-td:nth-child(2) a:after{content:" ↗";font-size:11px;color:#52718e}
+.nameEnd{white-space:nowrap}
+.nameEnd:after{content:" ↗";font-size:11px;color:#52718e}
 abbr{text-decoration:none;cursor:help}
 td b{font-size:15px}
 tr:nth-child(even){background:#f7fbfd}
@@ -196,7 +201,7 @@ footer{gap:10px 22px;border-top:1px solid var(--line);margin-top:32px;padding:20
   th,.axis{position:static}
   td,td:first-child,td b,th,th button{font:9pt Arial,sans-serif;padding:3pt;min-height:0}
   td:nth-child(2),td:nth-child(3){max-width:none}
-  td:nth-child(2) a:after,th button:after{display:none}
+  .nameEnd:after,th button:after{display:none}
   td:last-child,th:last-child{display:none}
   a,th button,.chartrow span{color:black!important}
   tr,.chartrow{break-inside:avoid}

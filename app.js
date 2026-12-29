@@ -77,8 +77,13 @@ all('th button').forEach(b=>b.onclick=()=>{
   direction=sort===k?-direction:['name','country','institution','rank'].includes(k)?1:-1;
   sort=k;render();
 });
+function linkedName(name){
+  // Keep the arrow with the last word or hyphenated part. Long names can still wrap.
+  const end=name.match(/[^\s-]{1,8}$/u)?.[0]||name.slice(-1);
+  return escapeHTML(name.slice(0,-end.length))+'<span class="nameEnd">'+escapeHTML(end)+'</span>';
+}
 function cell(r,k){
-  if(k==='name')return '<a target="_blank" rel="noopener" href="'+profile(r)+'">'+escapeHTML(r.name)+'<span class="sr"> on Scopus</span></a>';
+  if(k==='name')return '<a target="_blank" rel="noopener" href="'+profile(r)+'">'+linkedName(r.name)+'<span class="sr"> on Scopus</span></a>';
   if(k==='country')return '<abbr title="'+escapeHTML(countryName(r.country))+'">'+r.country+'</abbr>';
   if(k==='h')return '<b>'+r.h+'</b>';
   return escapeHTML(['papers','citations','coauthors'].includes(k)?number(r[k]):r[k]);

@@ -1,7 +1,7 @@
 // Network first. Cache only public files, never queries, external links or analytics.
 const root=new URL(self.registration.scope);
 const prefix='optomrankings:'+root.pathname+':';
-const version=prefix+'4';
+const version=prefix+'5';
 const files=['index.html','app.js','style.css','eye.jpg','app.webmanifest','app-192.png','app-512.png',
  'snapshot.js','export.js','analytics.js','highlights.js','highlights.css','install.js',
  'history.html','projections.html','study-2026.html','projection-names.js','validation.js'];
@@ -23,7 +23,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     try{
       const res=await fetch(req,{cache:'no-cache'});
-      if(res.ok&&!res.redirected&&(!u.search||['?v=periods','?v=calendar','?v=annual','?v=highlights','?v=monthly'].includes(u.search))){
+      if(res.ok&&!res.redirected&&(!u.search||['?v=names','?v=periods','?v=calendar','?v=annual','?v=highlights','?v=monthly'].includes(u.search))){
         try{const cache=await caches.open(version);await cache.put(key,res.clone())}catch{}
       }
       return res;
