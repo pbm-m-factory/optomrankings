@@ -19,10 +19,11 @@ if (new URLSearchParams(location.search).get('page_id')==='137')
 <script defer src="./snapshot.js"></script>
 <script defer src="./export.js"></script>
 <script defer src="./projection-names.js?v=monthly"></script>
-<script defer src="./app.js?v=names"></script>
-<link rel="stylesheet" href="./highlights.css?v=periods">
-<script defer src="./highlights.js?v=periods"></script>
-<script defer src="./analytics.js?v=annual"></script>
+<script defer src="./app.js?v=daily"></script>
+<link rel="stylesheet" href="./highlights.css?v=daily">
+<script defer src="./daily.js"></script>
+<script defer src="./highlights.js?v=daily"></script>
+<script defer src="./analytics.js?v=daily"></script>
 <style>
 .textAction,#methodology summary,.groupLink{background:none;color:var(--blue);padding:5px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit;height:auto;text-align:left;display:inline-block}
 #methodology summary:hover{color:var(--blue);background:var(--tint)}#methodology summary:before{content:"+ "}#methodology details[open] summary:before{content:"− "}#methodology details{border-bottom:1px solid var(--line);padding:7px 0}
@@ -67,11 +68,22 @@ if (new URLSearchParams(location.search).get('page_id')==='137')
 <div class="stamp">Last updated <time></time><span id="late" role="status" hidden>Update delayed. Showing the last verified ranking.</span></div>
 </div>
 <div id="offlineNote" role="status" hidden></div>
+<button id="refreshRanking" hidden>New ranking available · Refresh to see the latest statistic →</button>
 <section id="honours" aria-labelledby="monthTitle" hidden>
 <div class="headNote"><div id="periodPicks" role="group" aria-label="Choose an achievement period">
 <button data-span="month" aria-pressed="true">Month</button><button data-span="year" aria-pressed="false">Year</button><button data-span="five" aria-pressed="false">Five years</button></div><h2 id="monthTitle">Monthly achievements</h2><p id="rangeNote"></p><button id="monthToggle" aria-label="Highlights" aria-controls="monthCopy" aria-expanded="true">Hide</button></div>
 <div class="headCopy" id="monthCopy"><strong>We congratulate:</strong><ul id="headlines"></ul>
 <div class="moreHonours"><a href="#achievements" id="allAchievements">All monthly achievements →</a><a href="#achievements/roll">Annual Roll of Honour →</a></div></div>
+</section>
+<section id="daily" aria-labelledby="dailyTitle" hidden>
+<div><h2 id="dailyTitle">Stat of the day</h2></div>
+<div><div id="dailyFact"></div><a href="#statistics">Previous 30 days of statistics →</a></div>
+</section>
+<section id="statistics" hidden>
+<a href="#rankings">← Back to rankings</a>
+<p id="pastStatus" role="status">Daily statistics are available with the matching online archive.</p>
+<ol id="pastFacts"></ol>
+<a href="#rankings">← Back to rankings</a>
 </section>
 <section id="achievements" hidden>
 <div id="detailPeriods"><a href="#achievements">Month</a><a href="#achievements/year">Year</a><a href="#achievements/five">Five years</a><a href="#achievements/roll">Roll of Honour</a></div>
@@ -119,6 +131,7 @@ if (new URLSearchParams(location.search).get('page_id')==='137')
 <h2>Frequently asked questions</h2>
 <details><summary>Why can my rank fall if my h-index stays the same?</summary><p>Other researchers can move ahead or join the table. The tie rules also depend on publication years, citations and papers.</p></details>
 <details><summary>Why is a researcher missing?</summary><p>Only the first 200 appear here. A researcher may be outside that group or awaiting verification. Search by Scopus ID or use the nomination form below.</p></details>
+<details><summary>How is the Stat of the day chosen?</summary><p>Each verified evening ranking brings a new statistic, usually shortly after 21:00 UK time. We rotate between researchers, milestones, countries, institutions and the Top 200 as a whole. Comparisons use recorded rankings on the dates indicated. Changes in Scopus coverage can also affect the figures. The statistic covers the full ranking regardless of your filters.</p></details>
 <details><summary>Why might my projection start at a different value?</summary><p>The projections use a monthly paper collection. The ranking uses daily Scopus profile figures. Coverage and collection dates can differ.</p></details>
 <details><summary>How do I save a researcher as a PDF?</summary><p>Expand the row, choose Print profile and select Save as PDF in your print dialogue.</p></details>
 <h2>Methodology record</h2>

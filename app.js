@@ -28,6 +28,7 @@ const query=$('#query'), choice=$('#sortChoice'), filters=$('#filters');
 const narrow=matchMedia('(max-width:900px)');
 const pages={
   rankings:['Global Optometrist Top\u00a0200 Research Ranking','Curated by Philip Morgan, George Morgan, Lyndon Jones, Jason Nichols and Nathan Efron'],
+  statistics:['Previous daily statistics','The 30 most recent ranking days before the current edition.'],
   achievements:['Monthly achievements','Celebrating researchers in the Global Optometrist Top 200.'],
   countries:['Countries','Select a country to see its researchers. Country follows the research affiliation.'],
   institutions:['Institutions','Select an institution to see its researchers in global rank order.'],
@@ -238,9 +239,10 @@ function chart(){
 chartSearch.oninput=chart;
 function route(){
   const key=page(),analysis=['countries','institutions','distribution'].includes(key);
-  for(const id of ['rankings','methodology','contribute','achievements'])$('#'+id).hidden=key!==id;
+  for(const id of ['rankings','methodology','contribute','achievements','statistics'])$('#'+id).hidden=key!==id;
   $('#analysis').hidden=!analysis;
   $('#stats').hidden=key!=='rankings';
+  $('#daily').hidden=key!=='rankings'||!$('#daily').dataset.ready;
   $('#honours').hidden=key!=='rankings'||!$('#honours').dataset.ready;
   for(const link of all('nav a')){
     if(link.hash==='#'+key)link.setAttribute('aria-current','page');

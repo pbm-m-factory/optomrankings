@@ -69,6 +69,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
   const parts=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/London'}).formatToParts(date);
   const end=['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-');
   const dateText=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  if(typeof watchDaily==='function')watchDaily(end);
   let archive;
   try{
     const response=await fetch('./history.html',{cache:'no-cache'});
@@ -76,6 +77,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
     const raw=(await response.text()).split('<script id="archive" type="application/json">')[1].split('</script>')[0];
     archive=JSON.parse(raw);
   }catch{unavailable();return}
+  try{showDaily(archive,end,dateText)}catch(error){console.warn('Daily statistics unavailable',error)}
   const link=r=>'<a href="./history.html#person/'+r.id+'">'+escapeHTML(r.name)+'</a>';
   const join=arr=>new Intl.ListFormat('en-GB').format(arr);
   const people=arr=>join(arr.map(link));

@@ -111,3 +111,22 @@
  #honours .headNote:has([data-span="year"][aria-pressed="true"]) #monthTitle{grid-column:1/-1}
  #honours .headNote:has([data-span="year"][aria-pressed="true"]) #rangeNote{grid-column:1/-1;grid-row:3}
 }
+
+#daily,#pastFacts li{display:grid;grid-template-columns:minmax(226px,24%) 1fr;gap:20px;align-items:start;border-top:1px solid var(--iris);padding:13px 0;font-size:14px;line-height:1.5}
+#daily>div:first-child{border-left:3px solid var(--iris);padding-left:13px}
+#dailyTitle{font:normal 21px/1.2 Georgia,serif;letter-spacing:-.025em}
+#daily time,#pastFacts time,#pastStatus{font-size:13px;color:var(--muted)}
+#daily p,#pastFacts p{margin:0;max-width:92ch;text-wrap:pretty}
+#daily a,#statistics a,#refreshRanking{text-decoration:underline;text-underline-offset:3px;font-size:13px}
+#daily a,#pastFacts a{display:inline-block}
+#dailyFact a,#pastFacts a{margin-left:4px}
+#pastFacts{padding:0;list-style:none;margin:14px 0}
+#pastFacts li{border-color:var(--line)}
+#pastStatus{margin:10px 0}
+#refreshRanking{display:block;margin-bottom:10px}
+@media(max-width:1100px){
+ #daily,#pastFacts li{display:block;padding:10px 0}
+ #daily>div:first-child{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border:0;padding:0;margin-bottom:4px}
+}
+@media(max-width:600px){#daily,#pastFacts li{font-size:13px}#dailyTitle{font-size:19px}}
+@media print{#daily,#refreshRanking{display:none!important}}

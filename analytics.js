@@ -9,7 +9,7 @@
   const prefix = preview ? 'preview' : 'live';
   const file = location.pathname.split('/').pop() || 'index.html';
   const routes = {
-    'index.html':['rankings','achievements','countries','institutions','distribution','methodology','contribute'],
+    'index.html':['rankings','achievements','statistics','countries','institutions','distribution','methodology','contribute'],
     'history.html':['overview','compare','yearly','person','groups','notes'],
     'projections.html':['projections'],
     'study-2026.html':['study']
