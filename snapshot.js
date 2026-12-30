@@ -1,4 +1,4 @@
-const snapshot = {updated:"2026-12-29T21:12:03Z",rows:[
+const snapshot = {updated:"2026-12-30T21:12:17Z",rows:[
 {"rank": 1, "name": "Konrad Pesudovs", "id": "7004576721", "institution": "UNSW Sydney", "country": "AU", "h": 96, "papers": 360, "citations": 173276, "coauthors": 9284, "first": 1992, "last": 2026},
 {"rank": 2, "name": "Nathan Efron", "id": "7006133801", "institution": "Queensland University of Technology", "country": "AU", "h": 75, "papers": 519, "citations": 18948, "coauthors": 394, "first": 1977, "last": 2026},
 {"rank": 3, "name": "Robert Hess", "id": "7402478826", "institution": "McGill University", "country": "CA", "h": 73, "papers": 487, "citations": 20215, "coauthors": 429, "first": 1971, "last": 2026},
@@ -25,7 +25,7 @@ const snapshot = {updated:"2026-12-29T21:12:03Z",rows:[
 {"rank": 24, "name": "Balwantray Chauhan", "id": "35599150700", "institution": "Dalhousie University", "country": "CA", "h": 61, "papers": 242, "citations": 11765, "coauthors": 436, "first": 1985, "last": 2027},
 {"rank": 25, "name": "Donald Mutti", "id": "7006243798", "institution": "Ohio State University", "country": "US", "h": 60, "papers": 188, "citations": 13438, "coauthors": 393, "first": 1986, "last": 2026},
 {"rank": 26, "name": "Robert Montés-Micó", "id": "56261301000", "institution": "University of Valencia", "country": "ES", "h": 59, "papers": 328, "citations": 11731, "coauthors": 218, "first": 1997, "last": 2025},
-{"rank": 27, "name": "Himal Kandel", "id": "57226834655", "institution": "University of Sydney", "country": "AU", "h": 58, "papers": 127, "citations": 76594, "coauthors": 6551, "first": 2011, "last": 2026},
+{"rank": 27, "name": "Himal Kandel", "id": "57226834655", "institution": "University of Sydney", "country": "AU", "h": 58, "papers": 127, "citations": 76593, "coauthors": 6551, "first": 2011, "last": 2026},
 {"rank": 28, "name": "Rebecca Ivers", "id": "55149105300", "institution": "UNSW Sydney", "country": "AU", "h": 57, "papers": 409, "citations": 43509, "coauthors": 4441, "first": 1997, "last": 2027},
 {"rank": 29, "name": "Claire Vajdic", "id": "6603573607", "institution": "UNSW Sydney", "country": "AU", "h": 57, "papers": 248, "citations": 13127, "coauthors": 1263, "first": 1995, "last": 2026},
 {"rank": 30, "name": "Shahina Pardhan", "id": "7003706887", "institution": "Anglia Ruskin University", "country": "UK", "h": 57, "papers": 297, "citations": 37131, "coauthors": 9800, "first": 1987, "last": 2027},
