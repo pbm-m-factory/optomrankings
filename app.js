@@ -43,7 +43,24 @@ const span=r=>r.last-r.first;
 const total=rows.length;
 const indices=unique('h').sort((a,b)=>a-b);
 $('#stats').innerHTML='<a href="#countries"><b>'+unique('country').length+'</b> countries</a><a href="#institutions"><b>'+unique('institution').length+'</b> institutions</a><a href="#distribution">Scopus h-index <b>'+cutoff+'–'+indices.at(-1)+'</b></a><a href="#methodology">Methodology</a>';
-$('#cutoff').textContent='The cutoff in this snapshot is '+cutoff+'. '+rows.filter(r=>r.h===cutoff).length+' researchers in the Top 200 share that h-index. Other researchers with the same index may fall below rank 200 after tie-breaking. The first column counts from 1 in the order shown. Expand a row to see the published global rank.';
+// The published Top 200 determines this count, independent of the current filters.
+function countInWords(n){
+  const small='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+  const tens='zero ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+  if(n<20)return small[n];
+  if(n<100)return tens[Math.floor(n/10)]+(n%10?'-'+small[n%10]:'');
+  return small[Math.floor(n/100)]+' hundred'+(n%100?' and '+countInWords(n%100):'');
+}
+function sentenceCount(n){
+  const words=countInWords(n);
+  return words[0].toUpperCase()+words.slice(1);
+}
+function thresholdText(h,count){
+  return 'The current h-index threshold for inclusion in the Top 200 is '+h+'. '+
+    sentenceCount(count)+(count===1?' researcher in the Top 200 has':' researchers in the Top 200 have')+
+    ' this h-index. Other researchers with the same h-index may fall below rank 200 after tie-breaking.';
+}
+$('#cutoff').textContent=thresholdText(cutoff,rows.filter(r=>r.h===cutoff).length);
 
 function options(select,list,first){
   const previous=select.value;

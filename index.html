@@ -19,10 +19,10 @@ if (new URLSearchParams(location.search).get('page_id')==='137')
 <script defer src="./snapshot.js"></script>
 <script defer src="./export.js"></script>
 <script defer src="./projection-names.js?v=monthly"></script>
-<script defer src="./app.js?v=daily"></script>
+<script defer src="./app.js?v=editorial"></script>
 <link rel="stylesheet" href="./highlights.css?v=daily">
-<script defer src="./daily.js"></script>
-<script defer src="./highlights.js?v=daily"></script>
+<script defer src="./daily.js?v=editorial"></script>
+<script defer src="./highlights.js?v=editorial"></script>
 <script defer src="./analytics.js?v=daily"></script>
 <style>
 .textAction,#methodology summary,.groupLink{background:none;color:var(--blue);padding:5px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit;height:auto;text-align:left;display:inline-block}
@@ -112,26 +112,34 @@ if (new URLSearchParams(location.search).get('page_id')==='137')
 <article id="methodology" hidden>
 <h2>Eligibility and selection</h2>
 <p>The curators identify optometry-qualified researchers worldwide and check nominations against Scopus Author IDs. They review names and affiliations manually. The search may miss eligible researchers. The original study screened 480 names for its census on 13 January 2021.</p>
-<h2>How the ranking works</h2>
+<h2>Definition of h-index</h2>
+<p>The h-index measures both research productivity and citation impact. It is the highest number <em>h</em> for which at least <em>h</em> of a researcher’s papers have each received at least <em>h</em> citations.</p>
+<p>For example, an h-index of 28 means that at least 28 papers have each received 28 or more citations, but fewer than 29 papers have each received 29 or more citations.</p>
+<h2>Breaking tied ranks</h2>
+<p>The default ranking places the optometrist with the highest h-index first. When two or more researchers have the same h-index, three criteria resolve ties in the following order.</p>
 <ol>
-<li><strong>Highest h-index.</strong> An h-index of 28 means that at least 28 papers have each received at least 28 citations, but fewer than 29 have each received 29.</li>
-<li><strong>Shortest publication span.</strong> For equal h-indices, the researcher who attained that index over fewer years ranks higher. Span equals the last publication year minus the first.</li>
-<li><strong>Most citations.</strong> If both measures match, the higher total citation count takes precedence.</li>
-<li><strong>Most papers.</strong> The final comparison uses the number of publications.</li>
+<li><strong>Shortest publication span.</strong> The researcher with the shorter publication span ranks higher. The span is the difference between the last and first years of publication recorded in Scopus.</li>
+<li><strong>Most citations.</strong> If the h-indices and publication spans are identical, the researcher with more citations ranks higher.</li>
+<li><strong>Most papers.</strong> If the h-indices, publication spans and total citation counts are identical, the researcher with more publications ranks higher.</li>
 </ol>
 <p id="cutoff"></p>
+<p>To sort the table by another measure, such as Papers, Citations or Co-authors, select the relevant column heading. Select it again to reverse the order. On smaller screens, use the ‘Sort by’ menu.</p>
+<p>The first column numbers the rows in the order shown. Sorting and filtering leave each researcher’s global rank unchanged. Expand a row to see that rank.</p>
 <h2>Interpreting the figures</h2>
 <p>Papers, citations and co-authors come from Scopus. First and last are the earliest and latest recorded publication years. The snapshot preserves Scopus publication years, including any dates later than the snapshot year. Those dates can affect tie-breaking.</p>
 <p>Country refers to the researcher’s current or last research affiliation, including for retired or deceased researchers. Country and institution charts count members of the Top 200. The original paper’s hCO and hIN indices are separate measures.</p>
 <p>Career length, research field and database coverage influence citation counts. Publication metrics alone cannot capture research quality or clinical impact.</p>
 <h2>Curators and citation</h2>
-<p>Philip Morgan, George Morgan, Lyndon Jones, Jason Nichols and Nathan Efron curate the ranking. We check the rankings daily and publish them once the data pass our checks. If an update is delayed, the last verified ranking stays online. “Last updated” shows when we calculated that ranking in UTC.</p>
+<p>Philip Morgan, George Morgan, Lyndon Jones, Jason Nichols and Nathan Efron curate the ranking.</p>
+<p>The ranking is updated daily using data from Scopus. Each update is published once it passes all automated checks. If an update is delayed, the last verified ranking remains available. ‘Last updated’ shows when the ranking was calculated in Coordinated Universal Time (UTC).</p>
+<p>The original paper explains why the ranking was established, how the first table was compiled, how the researchers extracted data from Scopus and which limitations to consider when interpreting the results.</p>
 <p>Efron N, Morgan PB, Jones LW, Morgan GA, Nichols JJ (2021). <a href="https://doi.org/10.1080/08164622.2021.1878863">Global optometrist top 200 research ranking</a>. <cite>Clinical and Experimental Optometry</cite>, 104(4), 471–485.</p>
 <button class="textAction" id="cite">Copy article citation</button> <span id="citationStatus" role="status"></span>
 <h2>Frequently asked questions</h2>
 <details><summary>Why can my rank fall if my h-index stays the same?</summary><p>Other researchers can move ahead or join the table. The tie rules also depend on publication years, citations and papers.</p></details>
-<details><summary>Why is a researcher missing?</summary><p>Only the first 200 appear here. A researcher may be outside that group or awaiting verification. Search by Scopus ID or use the nomination form below.</p></details>
-<details><summary>How is the Stat of the day chosen?</summary><p>Each verified evening ranking brings a new statistic, usually shortly after 21:00 UK time. We rotate between researchers, milestones, countries, institutions and the Top 200 as a whole. Comparisons use recorded rankings on the dates indicated. Changes in Scopus coverage can also affect the figures. The statistic covers the full ranking regardless of your filters.</p></details>
+<details><summary>Why is a researcher missing?</summary><p>Only the first 200 appear here. A researcher may be outside that group or awaiting verification. Search by Scopus ID or use the <a href="#contribute">nomination form</a>.</p></details>
+<details><summary>How is the Stat of the day chosen?</summary><p>A new statistic accompanies each verified daily update, usually shortly after 21:00 UK time. Topics include individual achievements, milestones, historical comparisons, countries, institutions and the Top 200 as a whole.</p>
+<p>The selection process favours variety and limits repetition. Historical comparisons use verified rankings from the dates shown. Changes in Scopus coverage can affect the figures. The statistic covers the full Top 200 regardless of any filters applied.</p></details>
 <details><summary>Why might my projection start at a different value?</summary><p>The projections use a monthly paper collection. The ranking uses daily Scopus profile figures. Coverage and collection dates can differ.</p></details>
 <details><summary>How do I save a researcher as a PDF?</summary><p>Expand the row, choose Print profile and select Save as PDF in your print dialogue.</p></details>
 <h2>Methodology record</h2>
@@ -149,7 +157,7 @@ if (new URLSearchParams(location.search).get('page_id')==='137')
 <p><a href="https://forms.gle/DZa6B2jJtx85PZwy6" target="_blank" rel="noopener">Open the live corrections form ↗</a></p>
 </article>
 <footer><button id="installHelp" hidden aria-haspopup="dialog">How to install</button><a href="#achievements">Monthly achievements</a><a href="#achievements/roll">Roll of Honour</a><a href="#contribute">Nominations and corrections</a><a href="https://doi.org/10.1080/08164622.2021.1878863">Efron et al. (2021) ↗</a><a href="#top" id="back">Back to top ↑</a>
-<div style="flex-basis:100%;line-height:1.55">We use <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> for cookie-free visitor statistics. We count page views and feature use without sending names, Scopus IDs or search terms. <button type="button" id="stats-preference" hidden></button></div>
+<div style="flex-basis:100%;line-height:1.55">This site uses <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> for cookie-free visitor statistics. The site records page views and feature use without sending names, Scopus IDs or search terms to GoatCounter. <button type="button" id="stats-preference" hidden></button></div>
 <p class="disclaimer"><strong>Note to colleagues:</strong> If the curators of this website become aware of duplicate SCOPUS fields for authors, they will request to SCOPUS that they be merged, although the curators of this website have no control over SCOPUS or its actions. It is the ultimate responsibility of each scholar to keep their SCOPUS profile and records up-to-date as it relates to their rankings that may or may not be maintained on this website. The curators of this information are not responsible for how the information may be used or any damages suffered as a result of the content or its usage.</p>
 </footer>
 </main>

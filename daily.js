@@ -146,7 +146,10 @@ function showDaily(archive,end,dateText){
     const link=document.createElement('a');
     link.href=old&&!item.id?'./history.html#compare':item.href;
     link.textContent=(old&&!item.id?'Explore history':item.label)+' →';
-    p.append(item.text,' ',link);
+    // Style leading counts only at display time so the daily choice stays unchanged.
+    const text=item.text.replace(/^(\d+)(%?)(?= )/,(_,digits,percent)=>
+      sentenceCount(Number(digits))+(percent?' per cent':''));
+    p.append(text,' ',link);
     return p;
   };
   const dateLabel=item=>{
@@ -164,7 +167,7 @@ function showDaily(archive,end,dateText){
   }));
   $('#daily').dataset.ready='yes';
   $('#daily').hidden=page()!=='rankings';
-  $('#pastStatus').textContent='Each figure uses the Top 200 on the date shown. We skip dates without a verified ranking.'+
+  $('#pastStatus').textContent='Each figure uses the Top 200 on the date shown. Dates without a verified ranking are omitted.'+
     (previous.some(x=>x.date<'2026-12-29')?' Statistics before 29 December 2026 were reconstructed from the archive.':'');
 }
 

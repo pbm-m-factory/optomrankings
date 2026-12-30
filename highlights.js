@@ -196,11 +196,11 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
       section('Celebrating h-index increases',gains,x=>x.old.h+' → '+x.h+'  (+'+x.points+')')+
       '<h2>About this comparison</h2><p>'+r.matched+' researchers appeared on both dates. '+gains.length+' of them increased their h-index. '+
       (monthly?'The h-index at rank 200 '+(latest===cutoff?'remained at '+latest:'changed '+move(cutoff,latest))+'. ':'')+'</p>'+
-      '<p>'+(key==='roll'||key==='year'?'We use the last December ranking of the previous year and the last available ranking of the selected year. Where December is missing, we start at the first record in the selected year and label the shorter period.':
-       monthly?'We compare the last available rankings for two consecutive calendar months ('+range(r)+'). Both must be within four days of month end.':
-       'We compare the latest Top 200 with the closest ranking to '+periods[key][2]+' earlier. The dates reflect the available records.')+
+      '<p>'+(key==='roll'||key==='year'?'The comparison runs from the last ranking in December of the previous year to the last available ranking of the selected year. If the December ranking is missing, the first record of the selected year provides the baseline. The dates show the shorter period.':
+       monthly?'The comparison uses the last available rankings for two consecutive calendar months ('+range(r)+'). Both must be within four days of month end.':
+       'The comparison uses the latest Top 200 and the ranking closest to '+periods[key][2]+' earlier. The dates reflect the available records.')+
       (monthly?' First appearances and returns refer to researchers absent at the start. Earlier Scopus IDs distinguish returning researchers.':'')+'</p>'+
-      '<p>We match Scopus IDs on both dates and include ties for the ten largest rises. Milestones are multiples of ten from 30 onwards reached by the end date for the first time in the available records. Archive gaps, corrections and profile mergers can affect recorded changes.</p>'+
+      '<p>Scopus IDs identify the same researchers on both dates. The ten largest rises include all ties. Milestones are multiples of ten from 30 onwards reached by the end date for the first time in the available records. Archive gaps, corrections and profile mergers can affect recorded changes.</p>'+
       '<p><a href="./history.html#compare">Explore the full ranking history →</a></p>';
   }
   function renderDetail(){
@@ -226,7 +226,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
     if(!result){
       if(roll){
         status.textContent=entry.label+' · '+dateText(entry.last);
-        $('#monthDetail').innerHTML='<p>This year has only one usable ranking and no previous December baseline. We need two dates to recognise changes fairly.</p><a href="./history.html#yearly">See the annual h-index table →</a>';
+        $('#monthDetail').innerHTML='<p>This year has only one usable ranking and no previous December baseline. A comparison requires two dates.</p><a href="./history.html#yearly">See the annual h-index table →</a>';
       }else unavailable();
       return;
     }

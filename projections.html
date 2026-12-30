@@ -49,7 +49,7 @@ nav a{align-self:center;font-weight:550}
 <header><a class="brand" href="./index.html"><img alt="" src="./eye.jpg" width="42" height="42">Optom<span>Rankings</span></a><a href="./index.html">← Rankings</a></header>
 <main id="top">
 <div class="title"><div><h1>h-index projections</h1>
-<p id="intro">Experimental estimates based on existing papers. We update the projections monthly and the rankings daily.</p></div></div>
+<p id="intro">Experimental estimates based on existing papers. Projections are updated monthly and rankings daily.</p></div></div>
 <nav aria-label="Projection views"><button data-page="future">Projections</button><button data-page="method">Method</button><button data-page="test">Accuracy</button></nav>
 <section id="explore">
 <div id="stats"></div>
@@ -61,17 +61,17 @@ nav a{align-self:center;font-weight:550}
 </section>
 <article hidden>
 <h2>What do the bars show?</h2>
-<p>We calculate the starting h-index from the papers returned by Scopus on the collection date. The dark bar shows that value. The pale bars show estimates every six months for three years. The starting value may differ from the daily author profile because the dates and records can differ.</p>
+<p>The starting h-index is calculated from the papers Scopus returned on the collection date. The dark bar shows that value. The pale bars show estimates every six months for three years. The starting value may differ from the daily author profile because the dates and records can differ.</p>
 <h2>When might the h-index rise?</h2>
-<p>Starting from the paper collection date, we recalculate each estimate at monthly intervals for three years. We show the first month when the selected method reaches at least one point above the starting h-index. A dash means no increase was projected within those 36 months.</p>
+<p>The model estimates the h-index at monthly intervals for three years from the collection date. The table shows the first month in which the selected method projects a rise of at least one point. A dash means no increase was projected within those 36 months.</p>
 <p>The earliest and latest estimates show how the three citation methods differ. All three can be wrong, even when they agree. Citations arrive irregularly and the accuracy of these dates has yet to be tested.</p>
 <h2>How are citations estimated?</h2>
-<p>For each paper we multiply the selected annual citation rate by the time ahead in years and add the result to its citation count. For example, six months adds half the annual rate. At each date we find the largest number h for which at least h papers have at least h citations each.</p>
+<p>For each paper, the model multiplies the selected annual citation rate by the time ahead in years and adds the result to the current citation count. A six-month projection adds half the annual rate. The projected h-index is the largest number <em>h</em> for which at least <em>h</em> papers have at least <em>h</em> projected citations each.</p>
 <p><strong>Lifetime average</strong> divides total citations by calendar years since publication, including the publication year and counting at least one year.</p>
 <p><strong>Last three complete years</strong> divides citations over <span id="period"></span> by three. Years before publication count as zero. This can underestimate growth for recent papers.</p>
 <p><strong>Equal blend</strong> averages those two rates for each paper before recalculating the h-index.</p>
 <h2>How reliable are the estimates?</h2>
-<p>These scenarios exclude future papers and assume a steady rate for each existing paper. They do not predict rank. Our <a href="./study-2026.html">May 2026 study</a> tested the lifetime method over 212 days in 100 researchers. The three-year scenarios have yet to be validated.</p>
+<p>These scenarios exclude future papers and assume a steady rate for each existing paper. They do not predict rank. The <a href="./study-2026.html">May 2026 study</a> tested the lifetime method over 212 days in 100 researchers. The three-year scenarios have yet to be validated.</p>
 </article>
 <section id="accuracy" hidden>
 <h2>How close were the projections?</h2>
@@ -94,7 +94,7 @@ nav a{align-self:center;font-weight:550}
 #accuracy tr>:first-child{text-align:left}
 </style>
 <script src="./validation.js"></script>
-<footer><a href="./index.html">Current rankings</a><a href="./history.html">History</a><div style="flex-basis:100%;line-height:1.55">We use <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> for cookie-free visitor statistics. We count page views and feature use without sending names, Scopus IDs or search terms. <button type="button" id="stats-preference" hidden></button></div>
+<footer><a href="./index.html">Current rankings</a><a href="./history.html">History</a><div style="flex-basis:100%;line-height:1.55">This site uses <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> for cookie-free visitor statistics. The site records page views and feature use without sending names, Scopus IDs or search terms to GoatCounter. <button type="button" id="stats-preference" hidden></button></div>
 <p class="disclaimer"><strong>Note to colleagues:</strong> If the curators of this website become aware of duplicate SCOPUS fields for authors, they will request to SCOPUS that they be merged, although the curators of this website have no control over SCOPUS or its actions. It is the ultimate responsibility of each scholar to keep their SCOPUS profile and records up-to-date as it relates to their rankings that may or may not be maintained on this website. The curators of this information are not responsible for how the information may be used or any damages suffered as a result of the content or its usage.</p></footer>
 </main>
 <script src="./projection-names.js?v=milestones"></script>
