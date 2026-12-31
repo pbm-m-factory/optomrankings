@@ -63,7 +63,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
   const status=$('#monthStatus');
   const unavailable=()=>{status.textContent='A verified comparison is unavailable for these dates. Please check the historical rankings.'};
   if(location.protocol==='file:'){
-    status.innerHTML='<a href="https://pbm-m-factory.github.io/optomrankings/#achievements">Open the online monthly comparison →</a>';
+    status.innerHTML='<a href="https://pbm-m-factory.github.io/optomrankings/achievements.html">Open the online monthly comparison →</a>';
     return;
   }
   const parts=new Intl.DateTimeFormat('en-GB',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/London'}).formatToParts(date);
@@ -157,7 +157,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
     compact=!compact;fold();
     try{localStorage.setItem('optomrankings-compact',compact?'yes':'no')}catch{}
   };
-  const href=k=>k==='month'?'#achievements':'#achievements/'+k;
+  const href=k=>'./achievements.html'+(k==='month'?'':'#achievements/'+k);
   function renderHome(){
     const r=comparePeriod(selected);
     const calendarView=selected!=='five';
@@ -215,9 +215,9 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
     $('#copyStatus').textContent='';
     const yearBar=$('#yearLinks');
     yearBar.hidden=!roll;
-    yearBar.innerHTML=roll?years.map(v=>'<a href="#achievements/roll/'+v+'"'+(v===year?' aria-current="page"':'')+'>'+v+'</a>').join(''):'';
+    yearBar.innerHTML=roll?years.map(v=>'<a href="./achievements.html#achievements/roll/'+v+'"'+(v===year?' aria-current="page"':'')+'>'+v+'</a>').join(''):'';
     all('#detailPeriods a').forEach(a=>{
-      if(a.hash===href(key))a.setAttribute('aria-current','page');
+      if(a.getAttribute('href')===href(key))a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
     $('#shareHonours').onclick=()=>copyText(new URL(href(key)+(roll?'/'+year:''),location.href).href,$('#copyStatus'));
@@ -237,6 +237,7 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
   }
   try{renderHome();renderDetail()}catch{unavailable()}
   window.addEventListener('hashchange',renderDetail);
+  window.addEventListener('sectionchange',renderDetail);
   let boundary=monthEnds(new Date())[1];
   function checkMonth(){
     const next=monthEnds(new Date())[1];

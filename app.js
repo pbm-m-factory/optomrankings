@@ -36,13 +36,41 @@ const pages={
   methodology:['Methodology','Eligibility, ranking criteria and interpretation of the Scopus data.'],
   contribute:['Nominations and corrections','Both forms send submissions to the curators of the live ranking.']
 };
-const page=()=>location.hash.startsWith('#achievements/')?'achievements':location.hash==='#analysis'?'countries':Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):'rankings';
+// Public section URLs share an interface so chart selections and filters survive navigation.
+const sections=['countries','institutions','methodology','achievements','statistics'];
+function sectionOf(url){
+  const key=url.hash.slice(1).split('/')[0];
+  if(key==='analysis')return 'countries';
+  if(Object.hasOwn(pages,key))return key;
+  const file=url.pathname.split('/').pop().replace(/\.html$/,'');
+  return sections.includes(file)?file:'rankings';
+}
+const page=()=>sectionOf(location);
+function sectionURL(key,hash){
+  if(sections.includes(key))return './'+key+'.html'+(key==='achievements'&&hash.startsWith('#achievements/')?hash:'');
+  return (location.protocol==='file:'?'./index.html':'./')+(key==='rankings'?'':'#'+key);
+}
+function navigate(key,hash=''){
+  const path=sectionURL(key,hash);
+  if(location.protocol==='file:'){location.hash=hash||key;return}
+  history.pushState(null,'',path);
+  window.dispatchEvent(new Event('sectionchange'));
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(!a||a.target||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  const raw=a.getAttribute('href');
+  if(!sections.some(k=>raw.split('#')[0]==='./'+k+'.html')&&!['#rankings','#distribution','#contribute'].includes(raw))return;
+  if(location.protocol==='file:'&&raw.startsWith('./'))return;
+  e.preventDefault();
+  navigate(sectionOf(a),a.hash);
+});
 const number=n=>n.toLocaleString('en-GB');
 const profile=r=>'https://www.scopus.com/authid/detail.uri?authorId='+encodeURIComponent(r.id);
 const span=r=>r.last-r.first;
 const total=rows.length;
 const indices=unique('h').sort((a,b)=>a-b);
-$('#stats').innerHTML='<a href="#countries"><b>'+unique('country').length+'</b> countries</a><a href="#institutions"><b>'+unique('institution').length+'</b> institutions</a><a href="#distribution">Scopus h-index <b>'+cutoff+'–'+indices.at(-1)+'</b></a><a href="#methodology">Methodology</a>';
+$('#stats').innerHTML='<a href="./countries.html"><b>'+unique('country').length+'</b> countries</a><a href="./institutions.html"><b>'+unique('institution').length+'</b> institutions</a><a href="#distribution">Scopus h-index <b>'+cutoff+'–'+indices.at(-1)+'</b></a><a href="./methodology.html">Methodology</a>';
 // The published Top 200 determines this count, independent of the current filters.
 function countInWords(n){
   const small='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
@@ -250,30 +278,43 @@ function chart(){
   $('#chartNote').textContent='Shares use all '+total+' researchers. '+(bins?'The first and last ranges stop at the observed minimum and maximum.':'Each bar is scaled to the largest group in the full chart.');
   $('#chart').innerHTML=visible.map(g=>'<button class="chartrow" '+(g.count?'':'disabled')+'><span>'+escapeHTML(g.label)+'</span><span class="track"><i style="width:'+100*g.count/peak+'%"></i></span><strong>'+g.count+'</strong><span>'+(100*g.count/total)+'%</span></button>'+(bins?'':'<a class="groupLink" aria-label="Profile for '+escapeHTML(g.label)+'" href="./history.html#groups/'+key+'/'+encodeURIComponent(g.value)+'">Profile &amp; trend →</a>')).join('')||'<p>No matches. Try a shorter search.</p>';
   all('.chartrow').forEach((button,i)=>button.onclick=()=>{
-    clearSelection();visible[i].apply();render();location.hash='rankings';
+    clearSelection();visible[i].apply();render();navigate('rankings');
   });
 }
 chartSearch.oninput=chart;
+const initialSection=sectionOf({hash:'',pathname:location.pathname});
+const description=$('meta[name=description]'),initialDescription=description.content;
 function route(){
   const key=page(),analysis=['countries','institutions','distribution'].includes(key);
+  // Normalise old bookmarks without dropping annual and Roll of Honour selections.
+  if(location.protocol!=='file:'&&location.hash&&location.hash!=='#top'&&location.hash!=='#content'){
+    const dest=new URL(sectionURL(key,location.hash),location.href);
+    if(dest.pathname!==location.pathname||dest.hash!==location.hash)history.replaceState(null,'',dest);
+  }
+  const filename=sections.includes(key)?key+'.html':'';
+  $('link[rel=canonical]').href='https://optomrankings.com/'+filename;
   for(const id of ['rankings','methodology','contribute','achievements','statistics'])$('#'+id).hidden=key!==id;
   $('#analysis').hidden=!analysis;
   $('#stats').hidden=key!=='rankings';
   $('#daily').hidden=key!=='rankings'||!$('#daily').dataset.ready;
   $('#honours').hidden=key!=='rankings'||!$('#honours').dataset.ready;
   for(const link of all('nav a')){
-    if(link.hash==='#'+key)link.setAttribute('aria-current','page');
+    if(link.hash==='#'+key||link.getAttribute('href')==='./'+filename)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
   $('h1').textContent=pages[key][0];
   document.querySelector('aside').scrollTop=0;
   document.title=pages[key][0]+' | OptomRankings';
+  description.content=key===initialSection?initialDescription:pages[key][1];
   $('#intro').textContent=pages[key][1];
   menu.open=false;showFilters(false);
   if(analysis){chartSearch.value='';chart()}
   window.scrollTo(0,0);
 }
-window.addEventListener('hashchange',()=>{route();$('h1').focus({preventScroll:true})});
+function updateSection(){route();$('h1').focus({preventScroll:true})}
+window.addEventListener('sectionchange',updateSection);
+window.addEventListener('popstate',()=>window.dispatchEvent(new Event('sectionchange')));
+window.addEventListener('hashchange',updateSection);
 $('.skip').onclick=$('#back').onclick=e=>{e.preventDefault();window.scrollTo(0,0);$('h1').focus({preventScroll:true})};
 const memoryKey='optomrankings-filters',remember=$('#remember');
 function persist(){

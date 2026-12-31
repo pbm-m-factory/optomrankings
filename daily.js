@@ -144,7 +144,7 @@ function showDaily(archive,end,dateText){
   const sentence=(item,old=false)=>{
     const p=document.createElement('p');
     const link=document.createElement('a');
-    link.href=old&&!item.id?'./history.html#compare':item.href;
+    link.href=old&&!item.id?'./history.html#compare':({'#countries':'./countries.html','#institutions':'./institutions.html'}[item.href]||item.href);
     link.textContent=(old&&!item.id?'Explore history':item.label)+' →';
     // Style leading counts only at display time so the daily choice stays unchanged.
     const text=item.text.replace(/^(\d+)(%?)(?= )/,(_,digits,percent)=>

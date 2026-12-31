@@ -7,7 +7,8 @@
   const live = ['optomrankings.com','www.optomrankings.com'].includes(location.hostname);
   if ((!preview && !live) || location.protocol !== 'https:' || window.top !== window.self) return;
   const prefix = preview ? 'preview' : 'live';
-  const file = location.pathname.split('/').pop() || 'index.html';
+  const shared=!!document.getElementById('rankings');
+  const file = shared?'index.html':location.pathname.split('/').pop() || 'index.html';
   const routes = {
     'index.html':['rankings','achievements','statistics','countries','institutions','distribution','methodology','contribute'],
     'history.html':['overview','compare','yearly','person','groups','notes'],
@@ -63,7 +64,7 @@
     }).catch(()=>{});
   }
   function page(){
-    const key=location.hash.slice(1).split('/')[0];
+    const key=location.hash.slice(1).split('/')[0]||(shared?location.pathname.split('/').pop().replace(/\.html$/,''):'');
     if (file==='index.html' && key==='analysis') return 'countries';
     return routes.includes(key) ? key : routes[0];
   }
@@ -72,7 +73,7 @@
   const first=()=>send(current,false,true);
   if (document.prerendering) document.addEventListener('prerenderingchange',first,{once:true});
   else first();
-  window.addEventListener('hashchange',()=>{
+  for(const event of ['hashchange','sectionchange'])window.addEventListener(event,()=>{
     const next=page();
     if (next!==current) { current=next; send(next); }
   });
@@ -89,7 +90,7 @@
       send((view==='year'?'annual':view==='five'?'five-year':'monthly')+'-headline-click',true);
     }
     if(target.closest('#monthDetail,#rollStory')&&target.matches('a'))send(period+'-history-click',true);
-    if(target.matches('a[href^="#achievements/roll"]'))send('roll-open',true);
+    if(target.matches('a[href*="#achievements/roll"]'))send('roll-open',true);
     if (target.matches('.expand[aria-expanded="false"]')) send('open-details',true);
     const format=target.dataset.format;
     if (['csv','xlsx','print','copy'].includes(format)) send('export-click-'+format,true);
