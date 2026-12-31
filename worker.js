@@ -1,7 +1,7 @@
 // Network first. Cache only public files, never queries, external links or analytics.
 const root=new URL(self.registration.scope);
 const prefix='optomrankings:'+root.pathname+':';
-const version=prefix+'12';
+const version=prefix+'13';
 const files=['index.html','app.js','style.css','eye.jpg','app.webmanifest','app-192.png','app-512.png',
  'countries.html','institutions.html','methodology.html','achievements.html','statistics.html',
  'snapshot.js','export.js','analytics.js','daily.js','highlights.js','highlights.css','install.js',
@@ -24,7 +24,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     try{
       const res=await fetch(req,{cache:'no-cache'});
-      if(res.ok&&!res.redirected&&(!u.search||['?v=align','?v=names','?v=periods','?v=calendar','?v=annual','?v=highlights','?v=monthly','?v=halfyear','?v=milestones','?v=daily','?v=editorial','?v=pages'].includes(u.search))){
+      if(res.ok&&!res.redirected&&(!u.search||['?v=align','?v=names','?v=periods','?v=calendar','?v=annual','?v=highlights','?v=monthly','?v=halfyear','?v=milestones','?v=daily','?v=editorial','?v=pages','?v=leaders'].includes(u.search))){
         try{const cache=await caches.open(version);await cache.put(key,res.clone())}catch{}
       }
       return res;
