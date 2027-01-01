@@ -26,8 +26,10 @@ const cutoff=rows.at(-1).h;
 const country=$('#country'), institution=$('#institution'), low=$('#low'), high=$('#high');
 const query=$('#query'), choice=$('#sortChoice'), filters=$('#filters');
 const narrow=matchMedia('(max-width:900px)');
+const curators=['Philip Morgan (UK)','George Morgan (UK)','Lyndon Jones (Canada)','Jason Nichols (US)','Nathan Efron (Australia)'];
+const credit=new Intl.ListFormat('en-GB').formatToParts(curators);
 const pages={
-  rankings:['Global Optometrist Top\u00a0200 Research Ranking','Curated by Philip Morgan, George Morgan, Lyndon Jones, Jason Nichols and Nathan Efron'],
+  rankings:['Global Optometrist Top\u00a0200 Research Ranking','Curated by '+credit.map(part=>part.value).join('')],
   statistics:['Previous daily statistics','The 30 most recent ranking days before the current edition.'],
   achievements:['Monthly achievements','Celebrating researchers in the Global Optometrist Top 200.'],
   countries:['Countries','Select a country to see its researchers. Country follows the research affiliation.'],
@@ -306,7 +308,14 @@ function route(){
   document.querySelector('aside').scrollTop=0;
   document.title=pages[key][0]+' | OptomRankings';
   description.content=key===initialSection?initialDescription:pages[key][1];
-  $('#intro').textContent=pages[key][1];
+  if(key==='rankings'){
+    $('#intro').replaceChildren('Curated by ',...credit.map(({type,value})=>{
+      if(type==='literal')return value;
+      const name=document.createElement('span');
+      name.textContent=value;
+      return name;
+    }));
+  }else $('#intro').textContent=pages[key][1];
   menu.open=false;showFilters(false);
   if(analysis){chartSearch.value='';chart()}
   window.scrollTo(0,0);
