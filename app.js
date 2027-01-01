@@ -3,6 +3,8 @@ const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const escapeHTML = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const {rows,updated}=snapshot;
+const marked=r=>typeof deceasedIds!=='undefined'&&deceasedIds.has(String(r.id));
+const marker=r=>marked(r)?'<sup aria-hidden="true">*</sup><span class="sr"> (deceased)</span>':'';
 const date = new Date(updated);
 const time = $('time');
 time.dateTime=updated;
@@ -178,7 +180,7 @@ function linkedName(name){
   return escapeHTML(name.slice(0,-end.length))+'<span class="nameEnd">'+escapeHTML(end)+'</span>';
 }
 function cell(r,k){
-  if(k==='name')return '<a target="_blank" rel="noopener" href="'+profile(r)+'">'+linkedName(r.name)+'<span class="sr"> on Scopus</span></a>';
+  if(k==='name')return '<a target="_blank" rel="noopener" href="'+profile(r)+'">'+linkedName(r.name)+marker(r)+'<span class="sr"> on Scopus</span></a>';
   if(k==='country')return '<abbr title="'+escapeHTML(countryName(r.country))+'">'+r.country+'</abbr>';
   if(k==='h')return '<b>'+r.h+'</b>';
   return escapeHTML(['papers','citations','coauthors'].includes(k)?number(r[k]):r[k]);
@@ -191,6 +193,7 @@ function render(){
     return (!country.value||country.value===r.country)&&(!institution.value||institution.value===r.institution)
       &&r.h>=min&&r.h<=max&&terms.every(t=>text.includes(t));
   }).sort((a,b)=>direction*compare(display(sort,a[sort]),display(sort,b[sort]))||a.rank-b.rank);
+  $('#deceasedNote').hidden=!results.some(marked);
   choice.value=sort+':'+direction;
   for(const b of all('th button')){
     const th=b.parentElement;
@@ -230,7 +233,7 @@ $('tbody').onclick=e=>{
     ['Publication years',r.first+'–'+r.last],['Publication span',span(r)+' years'],['Scopus ID',r.id]];
   const former=(aliases[r.id]||[]).filter(n=>n!==r.name);
   if(former.length)items.push(['Earlier recorded names',former.join(' · ')]);
-  const projection = typeof projectionNames !== 'undefined' && projectionNames.has(String(r.id))
+  const projection = !marked(r) && typeof deceasedIds!=='undefined' && typeof projectionNames !== 'undefined' && projectionNames.has(String(r.id))
     ? ' · <a href="./projections.html?author='+encodeURIComponent(r.id)+'">View h-index projection</a>'
     : '';
   tr.insertAdjacentHTML('afterend','<tr class="detail"><td colspan="11"><dl>'+items.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escapeHTML(v)+'</dd></div>').join('')+'</dl><a target="_blank" rel="noopener" href="'+profile(r)+'">View Scopus profile ↗</a> · <a href="./history.html#person/'+r.id+'">View ranking history</a>'+projection+' · <a href="'+escapeHTML(correction(r))+'" target="_blank" rel="noreferrer">Suggest a correction ↗</a> · <button class="textAction" data-link>Copy researcher link</button> · <button class="textAction" data-pdf>Print profile / PDF</button> <span role="status"></span></td></tr>');
@@ -251,7 +254,7 @@ $('tbody').addEventListener('click',e=>{
  const url=new URL('./history.html#person/'+r.id,location.href).href;
  if(btn.hasAttribute('data-link'))return copyText(url,tr.querySelector('[role=status]'));
  const el=document.createElement('div');el.id='profilePrint';
- el.innerHTML='<h2>OptomRankings · Global Top 200</h2><h1>'+escapeHTML(r.name)+'</h1><p>'+updated.slice(0,10)+' UTC</p>'+tr.querySelector('dl').outerHTML+'<p>'+escapeHTML(url)+'</p>'+$('.disclaimer').outerHTML;
+ el.innerHTML='<h2>OptomRankings · Global Top 200</h2><h1>'+escapeHTML(r.name)+(marked(r)?' <small>(deceased)</small>':'')+'</h1><p>'+updated.slice(0,10)+' UTC</p>'+tr.querySelector('dl').outerHTML+'<p>'+escapeHTML(url)+'</p>'+$('.disclaimer').outerHTML;
  document.body.append(el);document.body.classList.add('printOne');
  const clean=()=>{el.remove();document.body.classList.remove('printOne')};
  window.addEventListener('afterprint',clean,{once:true});window.print();

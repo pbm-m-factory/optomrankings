@@ -16,13 +16,14 @@ if (new URLSearchParams(location.search).get('page_id')==='137')
 <meta name="theme-color" content="#b3e3fc">
 
 <link rel="stylesheet" href="./style.css?v=refresh">
+<script defer src="./status.js"></script>
 <script defer src="./snapshot.js"></script>
 <script defer src="./export.js"></script>
 <script defer src="./projection-names.js?v=monthly"></script>
-<script defer src="./app.js?v=refresh"></script>
+<script defer src="./app.js?v=designation"></script>
 <link rel="stylesheet" href="./highlights.css?v=daily">
 <script defer src="./daily.js?v=refresh"></script>
-<script defer src="./highlights.js?v=pages"></script>
+<script defer src="./highlights.js?v=designation"></script>
 <script defer src="./analytics.js?v=pages"></script>
 <style>
 .textAction,#methodology summary,.groupLink{background:none;color:var(--blue);padding:5px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:inherit;height:auto;text-align:left;display:inline-block}
@@ -108,6 +109,7 @@ if (new URLSearchParams(location.search).get('page_id')==='137')
 <label id="sortMobile">Sort by <select id="sortChoice"></select></label></div>
 <div id="message" role="status"></div>
 <table><caption class="sr">Rows are numbered in the displayed order. Select a heading to sort or expand a researcher for their global rank and full details.</caption><thead><tr></tr></thead><tbody></tbody></table>
+<p id="deceasedNote" hidden><sup>*</sup> Deceased</p>
 <p id="empty" hidden>No researchers match this selection. <button class="reset">Clear filters</button></p>
 </section>
 <section id="analysis" aria-label="Analysis of the full Top 200">
@@ -121,6 +123,7 @@ if (new URLSearchParams(location.search).get('page_id')==='137')
 <p>The purpose of this listing is to  identify and celebrate the top 200 world leaders in optometric research ranked by Scopus h-index, and to provide a comprehensive tabulation and statistical analysis of associated publication and citation data relating to the researchers listed, and the institutions and countries in which they work. It is intended that this listing will serve as an ongoing, visible benchmark for excellence, and will perhaps inspire and motivate subsequent generations of optometrists who seek to contribute to underpin the intellectual fabric of the profession of optometry.</p>
 <h2>Eligibility and selection</h2>
 <p>The curators identify optometry-qualified researchers worldwide and check nominations against Scopus Author IDs. They review names and affiliations manually. The search may miss eligible researchers. The original study screened 480 names for its census on 13 January 2021.</p>
+<p>Deceased researchers remain eligible for inclusion in the Top 200 in recognition of their enduring contribution to optometric research. An asterisk (*) following a researcher’s name indicates that the curators are aware that the researcher is deceased. The rankings continue to reflect changes in citations and h-index. The site excludes these researchers from personal congratulations and future projections. We welcome corrections or additional information through our <a href="https://forms.gle/DZa6B2jJtx85PZwy6">feedback form</a>.</p>
 <h2>Definition of h-index</h2>
 <p>The h-index measures both research productivity and citation impact. It is the highest number <em>h</em> for which at least <em>h</em> of a researcher’s papers have each received at least <em>h</em> citations.</p>
 <p>For example, an h-index of 28 means that at least 28 papers have each received 28 or more citations, but fewer than 29 papers have each received 29 or more citations.</p>

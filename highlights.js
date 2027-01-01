@@ -116,8 +116,14 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
   }
   const monthLabel=r=>new Date(r.end).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
   const range=r=>dateText(r.start)+' – '+dateText(r.end);
+  function eligible(r){
+    const out={...r};
+    for(const field of ['newcomers','returns','gains','rises','landmarks'])
+      out[field]=typeof deceasedIds==='undefined'?[]:r[field].filter(x=>!marked(x));
+    return out;
+  }
   function headlines(r,monthly){
-    const {newcomers,returns,gains,rises,landmarks}=r;
+    const {newcomers,returns,gains,rises,landmarks}=eligible(r);
     const bullets=[];
     if(monthly&&(newcomers.length||returns.length)){
       const clauses=[];
@@ -125,12 +131,12 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
       if(returns.length)clauses.push(people(returns)+' on returning to the Top 200');
       bullets.push(clauses.join(', and '));
     }
-    if(gains.length){
+    if(gains.length&&gains[0].points===r.gains[0].points){
       const n=gains[0].points,leaders=gains.filter(x=>x.points===n);
       bullets.push(people(leaders)+' on the largest h-index increase, '+units(n,'point')+
         (leaders.length===1?' ('+move(leaders[0].old.h,leaders[0].h)+')':' each'));
     }
-    if(rises.length){
+    if(rises.length&&rises[0].places===r.rises[0].places){
       const n=rises[0].places,leaders=rises.filter(x=>x.places===n);
       const places=leaders.length===1?people(leaders):join(leaders.map(x=>link(x)+' <span class="positions">('+x.old.rank+' → '+x.rank+')</span>'));
       bullets.push(places+' on climbing '+units(n,'place')+(leaders.length===1?', '+move(leaders[0].old.rank,leaders[0].rank):' each')+', the biggest rise in the Top 200');
@@ -186,15 +192,15 @@ function achievementsFor(archive, current, end, period='month', fixedStart=null,
   });
   const section=(heading,arr,detail)=>arr.length?'<h2>'+heading+'</h2><ul>'+arr.map(r=>'<li>'+link(r)+'<span>'+detail(r)+'</span></li>').join('')+'</ul>':'';
   function details(r,key){
-    const {newcomers,returns,gains,rises,landmarks,cutoff,latest}=r;
-    const best=rises.filter(x=>x.places>=(rises[9]?.places||1));
+    const {newcomers,returns,gains,rises,landmarks,cutoff,latest}=eligible(r);
+    const best=rises.filter(x=>x.places>=(r.rises[9]?.places||1));
     const monthly=key==='month';
     const milestones=landmarks.slice().sort((a,b)=>b.threshold-a.threshold);
     return (monthly?section('First appearances',newcomers,x=>'Rank '+x.rank)+section('Welcome back',returns,x=>'Rank '+x.rank):'')+
       section('Largest rises in the Top 200'+(best.length>10?' · including ties':''),best,x=>'Rank '+x.old.rank+' → '+x.rank+'  (↑'+x.places+')')+
       section('h-index milestones',milestones,x=>'Reached '+x.threshold)+
       section('Celebrating h-index increases',gains,x=>x.old.h+' → '+x.h+'  (+'+x.points+')')+
-      '<h2>About this comparison</h2><p>'+r.matched+' researchers appeared on both dates. '+gains.length+' of them increased their h-index. '+
+      '<h2>About this comparison</h2><p>'+r.matched+' researchers appeared on both dates. '+r.gains.length+' of them increased their h-index. '+
       (monthly?'The h-index at rank 200 '+(latest===cutoff?'remained at '+latest:'changed '+move(cutoff,latest))+'. ':'')+'</p>'+
       '<p>'+(key==='roll'||key==='year'?'The comparison runs from the last ranking in December of the previous year to the last available ranking of the selected year. If the December ranking is missing, the first record of the selected year provides the baseline. The dates show the shorter period.':
        monthly?'The comparison uses the last available rankings for two consecutive calendar months ('+range(r)+'). Both must be within four days of month end.':
