@@ -13,6 +13,53 @@ function freshness(){
 freshness();
 document.addEventListener('visibilitychange',freshness);
 setInterval(freshness,15*60*1000);
+// Check only the public snapshot. Keep the current view when there is no newer ranking.
+const refreshStatus=$('#refreshStatus');
+const refreshControls=[$('#checkRanking'),$('#late'),$('#refreshRanking')];
+const pendingKey='optomrankings-refresh-time';
+let clearFeedback;
+function feedback(message){
+  clearTimeout(clearFeedback);
+  refreshStatus.textContent=message;
+  clearFeedback=setTimeout(()=>{refreshStatus.textContent=''},10000);
+}
+try{
+  const pending=sessionStorage.getItem(pendingKey);
+  sessionStorage.removeItem(pendingKey);
+  if(pending)feedback(date.getTime()>=Number(pending)?'Ranking refreshed.':'The new ranking is still loading. Please try again shortly.');
+}catch{}
+async function refreshPublishedRanking(){
+  if(refreshControls[0].disabled)return;
+  if(!navigator.onLine){feedback('You are offline. Reconnect to refresh the ranking.');return}
+  refreshControls.forEach(button=>button.disabled=true);
+  clearTimeout(clearFeedback);
+  refreshStatus.textContent='Checking for a newer ranking…';
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),12000);
+  try{
+    const response=await fetch('./snapshot.js?refresh='+Date.now(),{cache:'no-store',signal:controller.signal});
+    if(!response.ok)throw Error();
+    const match=(await response.text()).match(/^const snapshot = \{updated:"([^"]+)",rows:(\[[\s\S]*\])\};\s*$/);
+    const latest=match&&Date.parse(match[1]);
+    if(!Number.isFinite(latest)||latest<date.getTime())throw Error();
+    const records=JSON.parse(match[2]);
+    if(records.length!==200||!records.every((row,i)=>row.rank===i+1&&row.id&&row.name))throw Error();
+    if(latest===date.getTime()){
+      freshness();
+      feedback($('#late').hidden?'The ranking is up to date.':'No newer ranking has been published yet.');
+      return;
+    }
+    try{sessionStorage.setItem(pendingKey,String(latest))}catch{}
+    refreshStatus.textContent='Loading the new ranking…';
+    location.reload();
+  }catch{
+    feedback('Unable to check for updates. The displayed ranking is unchanged. Please try again.');
+  }finally{
+    clearTimeout(timer);
+    refreshControls.forEach(button=>button.disabled=false);
+  }
+}
+refreshControls.forEach(button=>button.addEventListener('click',refreshPublishedRanking));
 const regions=new Intl.DisplayNames('en-GB',{type:'region'});
 const countryName=c=> c==='HK'?'Hong Kong':regions.of(c==='UK'?'GB':c);
 const labels={rank:'Rank',name:'Researcher',institution:'Institution',country:'Country',h:'h-index',papers:'Papers',citations:'Citations',coauthors:'Co-authors',first:'First',last:'Last'};

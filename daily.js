@@ -277,7 +277,6 @@ function watchDaily(end){
       if(Date.parse(stamp)>date.getTime())$('#refreshRanking').hidden=false;
     }catch{/* Keep the verified copy available offline. */}
   }
-  $('#refreshRanking').onclick=()=>location.reload();
   document.addEventListener('visibilitychange',check);
   window.addEventListener('online',check);
   setInterval(check,60000);
