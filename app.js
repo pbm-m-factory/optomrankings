@@ -121,7 +121,7 @@ const profile=r=>'https://www.scopus.com/authid/detail.uri?authorId='+encodeURIC
 const span=r=>r.last-r.first;
 const total=rows.length;
 const indices=unique('h').sort((a,b)=>a-b);
-$('#stats').innerHTML='<a href="./countries.html"><b>'+unique('country').length+'</b> countries</a><a href="./institutions.html"><b>'+unique('institution').length+'</b> institutions</a><a href="#distribution">Scopus h-index <b>'+cutoff+'–'+indices.at(-1)+'</b></a><a href="./methodology.html">Methodology</a>';
+$('#stats').innerHTML='<span><b>'+total+'</b> researchers</span><a href="./institutions.html"><b>'+unique('institution').length+'</b> institutions</a><a href="./countries.html"><b>'+unique('country').length+'</b> countries</a><a href="#distribution">Scopus h-index <b>'+cutoff+'–'+indices.at(-1)+'</b></a><a href="./methodology.html">Methodology</a>';
 // The published Top 200 determines this count, independent of the current filters.
 function countInWords(n){
   const small='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
